@@ -14,7 +14,7 @@ window.G1.projects.push({
   ],
   dataset: {
     name: "Chợ Tốt car listings (collected by the group)",
-    url: "https://github.com/an-nguyen-repo/data-analysis-visualization-g1/tree/main/projects/tabular/data",
+    url: "https://github.com/minhtho1503/data-analysis-visualization-g1/tree/main/projects/tabular/data",
     samples: "12,237 raw listings (30 columns); 8,111 used for modelling: train 5,677 / validation 1,218 / test 1,216",
     features: "brand, model, manufacturing year, body type, seats, gearbox, fuel, origin, colour, mileage, owners, registration, accessories, city, district, seller statistics, number of images, title keywords; target: price_vnd",
     description:
