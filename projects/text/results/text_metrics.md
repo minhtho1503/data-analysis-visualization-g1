@@ -6,14 +6,14 @@ Sinh ra bởi `text.ipynb`. Tập test: 3,166 câu. `final = True` là mô hình
 
 | task      | model      | features   | final   |   test_acc |   test_macro_f1 |   test_weighted_f1 |
 |:----------|:-----------|:-----------|:--------|-----------:|----------------:|-------------------:|
-| sentiment | NaiveBayes | tfidf_seg  | False   |     0.8699 |          0.5955 |             0.8466 |
-| sentiment | LogReg     | tfidf_seg  | False   |     0.8692 |          0.7201 |             0.8748 |
-| sentiment | LinearSVC  | tfidf_seg  | False   |     0.8961 |          0.7388 |             0.8917 |
-| topic     | NaiveBayes | tfidf_seg  | False   |     0.8184 |          0.544  |             0.7809 |
-| topic     | LogReg     | tfidf_seg  | False   |     0.8143 |          0.7283 |             0.8282 |
-| topic     | LinearSVC  | tfidf_seg  | False   |     0.8547 |          0.7516 |             0.8562 |
 | sentiment | LinearSVC  | emb        | True    |     0.9169 |          0.8011 |             0.9172 |
+| sentiment | LinearSVC  | tfidf_seg  | False   |     0.8961 |          0.7388 |             0.8917 |
+| sentiment | LogReg     | tfidf_seg  | False   |     0.8692 |          0.7201 |             0.8748 |
+| sentiment | NaiveBayes | tfidf_seg  | False   |     0.8699 |          0.5955 |             0.8466 |
 | topic     | LinearSVC  | emb        | True    |     0.85   |          0.7522 |             0.8574 |
+| topic     | LinearSVC  | tfidf_seg  | False   |     0.8547 |          0.7516 |             0.8562 |
+| topic     | LogReg     | tfidf_seg  | False   |     0.8143 |          0.7283 |             0.8282 |
+| topic     | NaiveBayes | tfidf_seg  | False   |     0.8184 |          0.544  |             0.7809 |
 
 ## Thí nghiệm
 
