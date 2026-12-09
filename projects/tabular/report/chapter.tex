@@ -34,17 +34,17 @@ lỗi. Notebook chạy được trên Google Colab với \textit{Runtime > Run a
         mà trang web dùng để hiển thị danh sách tin, không cần đăng nhập, khoảng một request mỗi giây; script thu thập
         là \texttt{crawl\_chotot\_oto.py}. Kiểu dáng, số ghế, xuất xứ, màu, hộp số, nhiên liệu được API trả về dạng mã
         số; script tra nhãn chữ của mỗi mã bằng API chi tiết của một tin có mã đó.
-  \item \textbf{Phạm vi:} toàn bộ tin đang hiển thị ở TP.HCM và Hà Nội ngày 20/11/2026, gồm cả xe mới và xe đã qua sử
-        dụng. Tin cũ nhất được đăng ngày 21/09/2026.
+  \item \textbf{Phạm vi:} toàn bộ tin xe đã qua sử dụng đang hiển thị ở TP.HCM và Hà Nội ngày 20/11/2026. Xe mới bị
+        loại ngay khi thu thập (tham số \texttt{condition\_ad=1} của API): giá xe mới do hãng niêm yết, còn số km, số đời
+        chủ, giấy tờ không áp dụng cho xe mới. Tin cũ nhất được đăng ngày 21/09/2026.
   \item \textbf{Ẩn danh:} không lưu tên người bán, ID tài khoản, ảnh, phần mô tả, địa chỉ, tọa độ, biển số; số điện
         thoại và biển số trong tiêu đề được che. Về người bán chỉ giữ số tin đang rao, số tin đã bán và điểm đánh giá.
   \item \textbf{Biến cần dự đoán:} \texttt{price\_vnd}, giá rao bán do người bán tự đặt, không phải giá giao dịch.
 \end{itemize}
 
-Bộ dữ liệu có 12~237 tin (8~840 ở TP.HCM, 3~397 ở Hà Nội; 10~686 xe đã dùng, 1~551 xe mới) và 30 cột
-(Bảng~\ref{tab:tab-cols}). \texttt{model} có 435 mức, \texttt{brand} 69 mức, \texttt{district} 52 mức. Giá trải từ 0
-đồng tới 13~019 triệu, lệch phải mạnh (skew 5.37); số km trải từ 0 tới 1~000~000 km. Cả hai đầu đều đáng ngờ và được
-kiểm tra ở Mục~\ref{sec:tab-quality}.
+Bộ dữ liệu có 10~686 tin (7~575 ở TP.HCM, 3~111 ở Hà Nội) và 29 cột (Bảng~\ref{tab:tab-cols}). \texttt{model} có 402
+mức, \texttt{brand} 66 mức, \texttt{district} 52 mức. Giá trải từ 380~000 đồng tới 12~990 triệu, lệch phải mạnh (skew
+5.51); số km trải từ 0 tới 1~000~000 km. Các giá trị ở hai đầu được kiểm tra ở Mục~\ref{sec:tab-quality}.
 
 \begin{table}[H]\centering
 \caption{Các nhóm cột của bộ dữ liệu.}\label{tab:tab-cols}
@@ -55,7 +55,7 @@ Nhóm & Cột \\
 \midrule
 Tin đăng & \texttt{list\_id}, \texttt{subject}, \texttt{posted\_at}, \texttt{orig\_posted\_at}, \texttt{crawled\_at}, \texttt{number\_of\_images}, \texttt{has\_video}, \texttt{is\_price\_not\_valid} \\
 Nơi bán & \texttt{city}, \texttt{district} \\
-Chiếc xe & \texttt{brand}, \texttt{model}, \texttt{mfg\_year}, \texttt{body\_type}, \texttt{seats}, \texttt{gearbox}, \texttt{fuel}, \texttt{origin}, \texttt{color}, \texttt{condition}, \texttt{mileage\_km} \\
+Chiếc xe & \texttt{brand}, \texttt{model}, \texttt{mfg\_year}, \texttt{body\_type}, \texttt{seats}, \texttt{gearbox}, \texttt{fuel}, \texttt{origin}, \texttt{color}, \texttt{mileage\_km} \\
 Giấy tờ & \texttt{owners}, \texttt{has\_registration}, \texttt{has\_accessories} \\
 Người bán & \texttt{seller\_is\_shop}, \texttt{seller\_live\_ads}, \texttt{seller\_sold\_ads}, \texttt{seller\_avg\_rating}, \texttt{seller\_total\_rating} \\
 Biến cần dự đoán & \texttt{price\_vnd} (giá rao, VND) \\
@@ -68,25 +68,20 @@ Biến cần dự đoán & \texttt{price\_vnd} (giá rao, VND) \\
 Các kiểm tra chạy trên toàn bộ bảng thô. Luật sửa lỗi ở đây là luật cố định theo từng dòng, không học con số nào từ dữ
 liệu, nên áp dụng trước khi chia tập không gây rò rỉ.
 
-\subsection{Thiếu do cấu trúc}
+\subsection{Giá trị thiếu ở đâu?}
 
-\textbf{Thiếu do cấu trúc} (\textit{structural missingness}) là ô trống vì câu hỏi không áp dụng cho chiếc xe, ví dụ
-số đời chủ của một chiếc xe mới: không có giá trị nào bị mất, nên không cần điền. Hình~\ref{fig:tab-miss} gồm tất cả 11
-cột có ô trống; 17 cột còn lại không thiếu ô nào. 11 cột này thiếu vì ba lý do: bốn cột in đậm (số đời chủ, phụ kiện,
-đăng kiểm, số km) thiếu do cấu trúc ở xe mới; kiểu dáng, số ghế, xuất xứ và màu bị người bán bỏ trống vì không bắt
-buộc; ba cột người bán trống khi người bán chưa có lượt bán hoặc đánh giá nào.
+Dữ liệu có 13 cột có ô trống; 16 cột còn lại không thiếu ô nào. Hình~\ref{fig:tab-miss} gồm 11 cột, bỏ qua hai cột
+metadata \texttt{orig\_posted\_at} và \texttt{is\_price\_not\_valid}. 11 cột này thiếu vì hai lý do:
+số đời chủ, phụ kiện, đăng kiểm, xuất xứ, kiểu dáng, số ghế, màu và số km là các mục người bán bỏ trống vì không bắt
+buộc (ba cột giấy tờ trống 44--50\%); ba cột người bán trống khi người bán chưa có lượt bán hoặc đánh giá nào.
 
-\tabfig{0.6\linewidth}{fig01_missing_by_condition.png}{Tỉ lệ ô trống theo tình trạng xe. Ô càng đậm, cột càng hay bị
-trống. 4 cột in đậm ở trên (\texttt{owners}, \texttt{has\_accessories}, \texttt{has\_registration},
-\texttt{mileage\_km}) gần như luôn trống ở tin xe mới: form đăng xe mới không hỏi các mục này. Ở xe đã dùng,
-\texttt{mileage\_km} có 0\% ô trống; cột trống nhiều nhất là \texttt{seller\_avg\_rating} (54\%).}{fig:tab-miss}
-
-Ở xe đã dùng, ba cột giấy tờ vẫn trống 44--50\%, nhưng đó là người bán bỏ qua chứ không phải thiếu do cấu trúc. Bài
-toán giới hạn ở xe đã dùng (Mục~\ref{sec:tab-scope}), nên kiểu thiếu do cấu trúc không còn.
+\tabfig{0.8\linewidth}{fig01_missing_by_column.png}{Tỉ lệ ô trống của các cột có ô trống. Thanh xanh: mục người bán tự
+điền nhưng bỏ trống. Thanh xám: ba cột thống kê người bán, trống khi người bán chưa có lượt bán hoặc đánh giá nào. Trống
+nhiều nhất là \texttt{seller\_avg\_rating} và \texttt{seller\_total\_rating} (54\%); \texttt{mileage\_km} chỉ trống ở 2 tin.}{fig:tab-miss}
 
 \subsection{Thiếu ẩn}
 
-Có những ô không trống nhưng thực chất là ``không biết''. Trong 10~686 tin xe đã dùng: 490 tin (4.6\%) ghi số ghế
+Có những ô không trống nhưng thực chất là ``không biết''. Trong 10~686 tin: 490 tin (4.6\%) ghi số ghế
 \texttt{Khác}; 595 tin khai dưới 1~000 km dù xe đã từ 2 năm tuổi, trong đó 116 tin khai đúng 0 km (một chiếc Lexus GX
 460 đời 2010 khai 0 km); 55 tin khai trên 500~000 km, nhiều con số có dạng lặp như 888~888, 999~999. Các giá trị này
 được đổi thành ô trống; tin vẫn được giữ vì các cột còn lại dùng được. Với xe dưới 2 năm tuổi (152 tin), số km nhỏ có
@@ -94,7 +89,7 @@ thể là thật nên được giữ.
 
 \subsection{Thiếu có ngẫu nhiên không?}
 
-Cách điền chỉ có cơ sở nếu biết dữ liệu thiếu theo kiểu nào. Hai kiểm tra trên xe đã dùng ở Bảng~\ref{tab:tab-mar};
+Cách điền chỉ có cơ sở nếu biết dữ liệu thiếu theo kiểu nào. Hai kiểm tra ở Bảng~\ref{tab:tab-mar};
 kiểm tra thứ ba, các cột có thiếu cùng nhau không, ở Hình~\ref{fig:tab-misscorr}.
 
 \begin{itemize}
@@ -107,7 +102,7 @@ kiểm tra thứ ba, các cột có thiếu cùng nhau không, ở Hình~\ref{fi
 
 \begin{table}[H]\centering
 \caption{Tỉ lệ thiếu theo người bán và giá tương đối (giá chia cho median giá các tin cùng dòng xe và cùng năm sản
-xuất), xe đã dùng.}\label{tab:tab-mar}
+xuất). Tỉ lệ thiếu của \texttt{seats} tính cả 490 tin ghi \texttt{Khác}.}\label{tab:tab-mar}
 \small
 \begin{tabular}{lrrrrr}
 \toprule
@@ -126,7 +121,7 @@ Cột & \% thiếu & salon & cá nhân & khi thiếu & khi có \\
 \end{tabular}
 \end{table}
 
-\tabfig{0.78\linewidth}{fig02_missing_correlation.png}{Tương quan giữa các cờ ``bị thiếu'' (xe đã dùng); mỗi cặp hiện
+\tabfig{0.78\linewidth}{fig02_missing_correlation.png}{Tương quan giữa các cờ ``bị thiếu''; mỗi cặp hiện
 một lần ở nửa dưới. Ba cột giấy tờ thiếu cùng nhau (0.73--0.90): người bán bỏ qua cả nhóm mục này một lúc.
 \texttt{body\_type} và \texttt{seats} cũng hay thiếu cùng nhau (0.40). Các cặp còn lại tương quan
 yếu.}{fig:tab-misscorr}
@@ -137,31 +132,35 @@ vào giá. Vì vậy có thể điền ô thiếu dựa trên các cột khác m
 
 \subsection{Giá không hợp lệ và tin trùng}
 
-Cờ \texttt{is\_price\_not\_valid} của Chợ Tốt không đánh dấu tin nào. 32 tin có giá dưới 20 triệu, phần lớn không phải
+Cờ \texttt{is\_price\_not\_valid} của Chợ Tốt không đánh dấu tin nào. 27 tin có giá dưới 20 triệu, phần lớn không phải
 tin bán xe: dịch vụ kiểm tra xe, rút hồ sơ, tin tìm mua, hoặc giá gõ thiếu số (một chiếc Mazda CX-5 2015 rao 380~000
-đồng, tiêu đề ghi 380 triệu); các tin này bị bỏ. 5 tin trên 10 tỷ đều là Bentley và Range Rover có thật. Những lỗi khó
+đồng, tiêu đề ghi 380 triệu); các tin này bị bỏ. 3 tin trên 10 tỷ đều là Bentley có thật. Những lỗi khó
 thấy hơn, như tin rao số tiền trả trước, chỉ lộ ra khi so với xe cùng loại (Mục~\ref{sec:tab-eda}). Salon cũng hay đăng
 lại cùng một chiếc xe: 179 tin trùng được bỏ trước khi chia tập, để không có cùng một chiếc xe nằm ở cả train và test.
 
 \subsection{Phạm vi bài toán và chia tập}\label{sec:tab-scope}
 
-Bài toán giới hạn ở \textbf{xe đã qua sử dụng}: giá xe mới do hãng niêm yết, còn các cột tình trạng không áp dụng cho
-xe mới. Sau các luật trên còn 10~479 tin xe đã dùng thuộc 434 dòng xe (kể cả các nhóm \texttt{Dòng khác}, nơi Chợ Tốt
-gom các dòng không có trong danh mục). Hình~\ref{fig:tab-scope} cho thấy một số ít dòng xe chiếm phần lớn số tin.
+Sau các luật trên còn 10~479 tin thuộc 434 dòng xe (kể cả các nhóm \texttt{Dòng khác}, nơi Chợ Tốt
+gom các dòng không có trong danh mục). Hình~\ref{fig:tab-scope} cho thấy một số ít dòng xe chiếm phần lớn số tin, còn
+Hình~\ref{fig:tab-counts} cho thấy mỗi dòng có bao nhiêu tin.
 
-\tabfig{\linewidth}{fig03_scope.png}{Tỉ lệ tin xe đã dùng được phủ theo số dòng xe: mỗi điểm cho biết N dòng xe nhiều
+\tabfig{\linewidth}{fig03_scope.png}{Tỉ lệ tin được phủ theo số dòng xe: mỗi điểm cho biết N dòng xe nhiều
 tin nhất (không tính các nhóm \texttt{Dòng khác}) chiếm bao nhiêu \% số tin. 85 dòng có từ 30 tin phủ 77.9\% số tin
 (chấm cam).}{fig:tab-scope}
 
-Sau chấm cam, đường cong thoải hẳn: các dòng còn lại đều có dưới 30 tin, tức chưa tới khoảng 4--5 tin mỗi dòng trong tập
-test, quá ít để đánh giá mô hình trên từng dòng xe và để tính giá trung bình của dòng xe (target encoding). Nhóm giữ 85
-dòng xe có từ 30 tin. Tập còn 8~161 tin (66.7\% số tin thô), chia 70 / 15 / 15 phân tầng theo 10 khoảng giá: train
-5~712, validation 1~224, test 1~225 tin, giá median lần lượt 495, 495 và 490 triệu. Từ đây mọi phân tích và thống kê
+\tabfig{\linewidth}{fig04_listings_per_model.png}{Số tin của từng dòng xe, xếp từ nhiều đến ít. Dòng thứ 85 có 30 tin,
+từ dòng thứ 86 trở đi đều dưới 30 tin, tức chưa tới khoảng 4--5 tin mỗi dòng trong tập test.}{fig:tab-counts}
+
+Sau chấm cam ở Hình~\ref{fig:tab-scope}, đường cong thoải hẳn: thêm các dòng còn lại chỉ phủ thêm ít tin. Hình~\ref{fig:tab-counts}
+cho thấy lý do: từ dòng thứ 86 trở đi, mỗi dòng có dưới 30 tin, tức chưa tới khoảng 4--5 tin mỗi dòng trong tập test,
+quá ít để đánh giá mô hình trên từng dòng xe và để tính giá trung bình của dòng xe (target encoding).
+Nhóm giữ 85 dòng xe có từ 30 tin. Tập còn 8~161 tin (76.4\% số tin thô), chia 70 / 15 / 15 phân tầng theo 10 khoảng
+giá: train 5~712, validation 1~224, test 1~225 tin, giá median lần lượt 495, 495 và 490 triệu. Từ đây mọi phân tích và thống kê
 chỉ dùng train; test chỉ được chấm một lần.
 
 \section{Phân tích khám phá dữ liệu}\label{sec:tab-eda}
 
-\tabfig{\linewidth}{fig04_target.png}{Phân phối giá rao trên thang thường và thang log (train). Đường dọc là cận của
+\tabfig{\linewidth}{fig05_target.png}{Phân phối giá rao trên thang thường và thang log (train). Đường dọc là cận của
 khoảng IQR (Q1 $-$ 1.5 × IQR và Q3 + 1.5 × IQR); cột cam nằm ngoài khoảng đó. Trên thang thường, mọi tin trên 1~295
 triệu đều bị coi là xa phần đông (4.5\% số tin). Thang log chia trục theo bội số (mỗi mốc gấp 10 lần mốc trước), tức vẽ
 theo log10(giá): phân phối gần đối xứng và chỉ còn 3.9\% tin nằm ngoài hai cận 107 và 2~261 triệu.}{fig:tab-target}
@@ -169,7 +168,7 @@ theo log10(giá): phân phối gần đối xứng và chỉ còn 3.9\% tin nằ
 Mô hình học trên log10(giá) (Hình~\ref{fig:tab-target}): sai số trên thang log là sai số theo tỉ lệ, hợp với giá trải từ
 vài chục triệu tới vài tỷ. Các tin ngoài khoảng IQR phần lớn là xe sang hoặc xe rất cũ có thật nên được giữ.
 
-\tabfig{\linewidth}{fig05_price_by_model.png}{Giá rao của 15 dòng xe nhiều tin nhất (train). Chấm trắng: giá median;
+\tabfig{\linewidth}{fig06_price_by_model.png}{Giá rao của 15 dòng xe nhiều tin nhất (train). Chấm trắng: giá median;
 đoạn đậm: nửa số tin ở giữa; đoạn mảnh: 80\% số tin ở giữa. Dòng rẻ nhất là Toyota Vios (325 triệu), đắt nhất là Kia
 Carnival (978 triệu), gấp khoảng 3 lần.}{fig:tab-model}
 
@@ -182,7 +181,7 @@ khác nhau, nên với mỗi hãng có từ 150 tin, nhóm ước lượng hồi
 tuổi; hệ số của tuổi xe cho biết giá giảm bao nhiêu phần trăm mỗi năm khi so trong cùng một dòng xe
 (Hình~\ref{fig:tab-dep}, Bảng~\ref{tab:tab-dep}).
 
-\tabfig{\linewidth}{fig06_depreciation_by_brand.png}{Giá còn lại theo tuổi xe, so với xe cùng dòng lúc 1 năm tuổi, theo
+\tabfig{\linewidth}{fig07_depreciation_by_brand.png}{Giá còn lại theo tuổi xe, so với xe cùng dòng lúc 1 năm tuổi, theo
 mức giảm mỗi năm ước lượng được; các hãng khác vẽ màu xám. Tới 12 năm tuổi, Mazda còn 49\% giá, Mercedes Benz chỉ còn
 20\%; tính chung còn 36\%.}{fig:tab-dep}
 
@@ -214,7 +213,7 @@ cùng năm sản xuất. Xe chạy dưới 5~000 km/năm được rao cao hơn m
 0.995 (496 cặp), nhập khẩu / lắp ráp trong nước 1.007 (227 cặp), salon / cá nhân 1.005 (496 cặp). Cả ba yếu tố làm giá
 chênh dưới 1\%: chênh lệch giá thô giữa các nhóm này chủ yếu đến từ việc mỗi nhóm bán những dòng xe và đời xe khác nhau.
 
-\tabfig{\linewidth}{fig07_km_effect.png}{Giá chênh bao nhiêu so với median cùng dòng xe và cùng đời, theo số km mỗi năm
+\tabfig{\linewidth}{fig08_km_effect.png}{Giá chênh bao nhiêu so với median cùng dòng xe và cùng đời, theo số km mỗi năm
 (train). Ảnh hưởng của số km chỉ vài phần trăm, nhỏ hơn nhiều so với dòng xe và đời xe.}{fig:tab-km}
 
 \textbf{Giá bất thường so với xe gần giống.} Quy tắc IQR chỉ cho biết giá nào xa phần đông, không cho biết giá nào sai.
@@ -224,7 +223,7 @@ so). 98\% số tin nằm trong khoảng 0.58--1.59 lần giá xe gần giống, 
 4~355~000~000 đồng, tiêu đề ghi 435 triệu); phía giá thấp là các mức 24~000~000--46~000~000 đồng cho những chiếc xe
 đáng vài trăm triệu, nhiều khả năng là tiền trả trước hoặc giá gõ thiếu số.
 
-\tabfig{\linewidth}{fig08_outliers.png}{Giá của mỗi tin so với xe gần giống (train). 9 tin rao gấp hơn 3 lần và 26 tin
+\tabfig{\linewidth}{fig09_outliers.png}{Giá của mỗi tin so với xe gần giống (train). 9 tin rao gấp hơn 3 lần và 26 tin
 rao dưới 0.3 lần giá của những chiếc gần giống (màu cam): các lỗi giá mà quy tắc IQR không bắt được.}{fig:tab-outliers}
 
 \section{Tiền xử lý dữ liệu}\label{sec:tab-prep}
@@ -236,7 +235,7 @@ bị bỏ; median chỉ tính trên train rồi dùng lại cho validation và t
 chính là các cột cam ở Hình~\ref{fig:tab-outliers} (Hình~\ref{fig:tab-outliers2}). Cùng ngưỡng đó bỏ thêm 6 tin ở
 validation và 9 tin ở test, còn lại 5~677, 1~218 và 1~216 tin.
 
-\tabfig{\linewidth}{fig09_outliers_removed.png}{Cùng trục với Hình~\ref{fig:tab-outliers}, sau khi bỏ giá vô lý: không
+\tabfig{\linewidth}{fig10_outliers_removed.png}{Cùng trục với Hình~\ref{fig:tab-outliers}, sau khi bỏ giá vô lý: không
 còn tin nào nằm ngoài hai đường 0.3 lần và 3 lần; phần còn lại giữ nguyên.}{fig:tab-outliers2}
 
 \subsection{Tạo feature}
@@ -256,7 +255,7 @@ cờ.
 Cách điền được kiểm tra trực tiếp: trên train, giấu ngẫu nhiên 20\% số ô đang có giá trị của một cột, điền lại bằng hai
 cách rồi so với giá trị thật; lặp 5 lần và lấy trung bình (Hình~\ref{fig:tab-impcheck}).
 
-\tabfig{0.6\linewidth}{fig10_imputation_check.png}{Điền lại các ô bị giấu: tỉ lệ điền đúng của hai cách. Với 3 cột in
+\tabfig{0.6\linewidth}{fig11_imputation_check.png}{Điền lại các ô bị giấu: tỉ lệ điền đúng của hai cách. Với 3 cột in
 đậm, điền theo dòng xe đúng hơn hẳn: \texttt{body\_type} 91\% so với 41\%, \texttt{seats} 91\% so với 53\%,
 \texttt{origin} 67\% so với 53\%. Với \texttt{color}, \texttt{owners}, \texttt{has\_registration}, hai cách gần như
 bằng nhau.}{fig:tab-impcheck}
@@ -319,7 +318,7 @@ cột dòng xe và quận.
 (Hình~\ref{fig:tab-hyper}, Bảng~\ref{tab:tab-hyper}). Cây càng sâu thì R² train càng tăng và càng cách xa R²
 validation: cây sâu bắt đầu học thuộc train.
 
-\tabfig{\linewidth}{fig11_hyperparameters.png}{R² trên train và validation khi thay đổi từng tham số. Chấm cam: giá
+\tabfig{\linewidth}{fig12_hyperparameters.png}{R² trên train và validation khi thay đổi từng tham số. Chấm cam: giá
 trị cho R² validation cao nhất; vòng đen: giá trị đang dùng ở Bảng~\ref{tab:tab-val}.}{fig:tab-hyper}
 
 \begin{table}[H]\centering
@@ -393,11 +392,11 @@ Gradient boosting & 0.947 & 6.2\% & 69.2\% & 54.5 \\
 \end{tabular}
 \end{table}
 
-\tabfig{0.62\linewidth}{fig12_pred_vs_true.png}{Random forest: giá dự đoán so với giá rao thật trên test. 89.6\% tin
+\tabfig{0.62\linewidth}{fig13_pred_vs_true.png}{Random forest: giá dự đoán so với giá rao thật trên test. 89.6\% tin
 được đoán lệch không quá 20\% (dải xanh nhạt), một nửa số tin lệch không quá 5.7\%. Chỉ 16 tin (1.3\%) lệch quá 50\%
 (màu cam), phần lớn nằm phía trên đường chéo: mô hình đoán cao hơn giá rao.}{fig:tab-pred}
 
-\tabfig{\linewidth}{fig13_feature_importance.png}{Permutation importance trên test: R² giảm khi xáo trộn từng cột đầu
+\tabfig{\linewidth}{fig14_feature_importance.png}{Permutation importance trên test: R² giảm khi xáo trộn từng cột đầu
 vào (10 cột đầu). \texttt{brand\_model} (0.686) và \texttt{age} (0.560) quan trọng hơn hẳn mọi cột khác; các cột được
 điền theo dòng xe \texttt{seats}, \texttt{body\_type}, \texttt{origin} làm R² giảm 0.009, 0.003 và
 0.002.}{fig:tab-imp}
@@ -473,16 +472,16 @@ giá trị phổ biến của Innova. Đổi sang Fortuner cùng đời thì gi�
 
 \section{Kết luận}
 
-Trên 85 dòng xe phổ biến (77.9\% số tin xe đã dùng sau khi làm sạch), random forest giải thích 94.7\% biến động của log
+Trên 85 dòng xe phổ biến (77.9\% số tin sau khi làm sạch), random forest giải thích 94.7\% biến động của log
 giá trên tập test và đoán một nửa số xe lệch không quá 5.7\% giá rao, so với 7.2\% của cách tra giá median xe cùng dòng
 và đời. Random forest và gradient boosting ngang nhau về R²; random forest được chọn vì sai số \% median thấp hơn. Mô
 hình sai nhiều nhất ở xe rẻ dưới 300 triệu (9.4\%), ở tin của người bán cá nhân, và ở các tin mà giá rao không phải giá
 xe. Ba câu hỏi ở đầu chương được trả lời như sau:
 
 \begin{enumerate}
-  \item \textbf{Thiếu gì, vì sao, điền thế nào:} ba kiểu thiếu là thiếu do cấu trúc (xe mới không có số km, giấy tờ),
-        thiếu ẩn (số ghế \texttt{Khác}, số km ảo) và người bán bỏ trống (\texttt{origin} 39\%, các cột giấy tờ
-        44--50\%, \texttt{body\_type} 25\%); việc bỏ trống phụ thuộc vào người bán, không liên quan tới giá. Kiểu dáng,
+  \item \textbf{Thiếu gì, vì sao, điền thế nào:} ba kiểu thiếu là thiếu ẩn (số ghế \texttt{Khác}, số km ảo),
+        người bán bỏ trống (\texttt{origin} 39\%, các cột giấy tờ 44--50\%, \texttt{body\_type} 25\%) và ba cột thống kê
+        người bán trống khi người bán chưa có lượt bán hoặc đánh giá; việc bỏ trống phụ thuộc vào người bán, không liên quan tới giá. Kiểu dáng,
         số ghế, xuất xứ được điền theo dòng xe, đúng 91\%, 91\% và 67\% so với 41\%, 53\% và 53\% khi điền một giá trị
         chung; màu và giấy tờ để nhóm \texttt{không rõ}. Với mô hình, hai cách điền cho sai số gần như nhau; bỏ tin
         thiếu khỏi train thì sai số tăng.

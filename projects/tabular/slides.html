@@ -17,7 +17,7 @@
   <p class="kicker">CO5177 | Nhóm G1 | Dữ liệu dạng bảng</p>
   <div class="title-in">
     <h1>Dự đoán giá ô tô cũ ở TP.HCM và Hà Nội</h1>
-    <p class="sub">12 237 tin rao trên Chợ Tốt, nhóm tự thu thập ngày 20/11/2026</p>
+    <p class="sub">10 686 tin rao xe đã qua sử dụng trên Chợ Tốt, nhóm tự thu thập ngày 20/11/2026</p>
   </div>
   <div class="title-meta">
     <div><b>Thực hiện</b>Phan Thị Minh Thơ (2470112)<br>Nguyễn Thị Thu An (2470315)</div>
@@ -34,7 +34,7 @@
     <ol class="toc">
       <li><div><h3>Bài toán và hướng tiếp cận</h3><p>Bài toán và ba câu hỏi</p></div></li>
       <li><div><h3>Bộ dữ liệu</h3><p>Nguồn, cách thu thập, các nhóm cột</p></div></li>
-      <li><div><h3>Kiểm tra chất lượng dữ liệu</h3><p>Ba kiểu thiếu, giá sai, tin trùng, phạm vi</p></div></li>
+      <li><div><h3>Kiểm tra chất lượng dữ liệu</h3><p>Ba kiểu thiếu, giá sai, tin bị trùng, phạm vi</p></div></li>
       <li><div><h3>Khám phá dữ liệu</h3><p>Phân phối giá, dòng xe, đời xe, số km, nơi bán</p></div></li>
       <li><div><h3>Tiền xử lý</h3><p>Bỏ giá vô lý (trước / sau), điền giá trị thiếu, mã hóa</p></div></li>
       <li><div><h3>Xây dựng mô hình</h3><p>Baseline, năm mô hình, tham số, cách điền</p></div></li>
@@ -78,28 +78,28 @@
       <div class="col w45">
         <ul class="points sm">
           <li><strong>Thu thập:</strong> script <code>crawl_chotot_oto.py</code> gọi API công khai của trang danh sách tin, không cần đăng nhập, khoảng 1 request mỗi giây.</li>
-          <li><strong>Phạm vi:</strong> mọi tin đang hiển thị ở TP.HCM và Hà Nội ngày 20/11/2026, cả xe mới và xe đã dùng; tin cũ nhất đăng ngày 21/09/2026.</li>
+          <li><strong>Phạm vi:</strong> mọi tin xe đã qua sử dụng đang hiển thị ở TP.HCM và Hà Nội ngày 20/11/2026 (<code>condition_ad=1</code>); tin cũ nhất đăng ngày 21/09/2026. Xe mới bị loại ngay khi thu thập: giá do hãng niêm yết, số km và số đời chủ không áp dụng.</li>
           <li><strong>Ẩn danh:</strong> không lưu tên người bán, ID, ảnh, mô tả, địa chỉ, biển số; số điện thoại trong tiêu đề được che.</li>
           <li><strong>Biến cần dự đoán:</strong> <code>price_vnd</code>, giá rao do người bán tự đặt, không phải giá giao dịch.</li>
         </ul>
         <table class="sm">
-          <thead><tr><th>Thành phố</th><th class="n">Số tin</th><th class="n">Xe đã dùng</th><th class="n">Số dòng xe</th></tr></thead>
+          <thead><tr><th>Thành phố</th><th class="n">Số tin</th><th class="n">Số quận/huyện</th><th class="n">Số dòng xe</th></tr></thead>
           <tbody>
-            <tr><td>TP.HCM</td><td class="n">8 840</td><td class="n">7 575</td><td class="n">389</td></tr>
-            <tr><td>Hà Nội</td><td class="n">3 397</td><td class="n">3 111</td><td class="n">288</td></tr>
+            <tr><td>TP.HCM</td><td class="n">7 575</td><td class="n">22</td><td class="n">367</td></tr>
+            <tr><td>Hà Nội</td><td class="n">3 111</td><td class="n">30</td><td class="n">263</td></tr>
           </tbody>
         </table>
       </div>
       <div class="col">
         <table class="sm">
-          <thead><tr><th>Nhóm</th><th>Cột (30 cột)</th></tr></thead>
+          <thead><tr><th>Nhóm</th><th>Cột (29 cột)</th></tr></thead>
           <tbody>
             <tr><td>Tin đăng</td><td><code>list_id</code>, <code>subject</code>, <code>posted_at</code>, <code>number_of_images</code>, <code>has_video</code>, <code>is_price_not_valid</code>...</td></tr>
             <tr><td>Nơi bán</td><td><code>city</code>, <code>district</code> (52 quận/huyện)</td></tr>
-            <tr><td>Chiếc xe</td><td><code>brand</code> (69), <code>model</code> (435), <code>mfg_year</code>, <code>body_type</code>, <code>seats</code>, <code>gearbox</code>, <code>fuel</code>, <code>origin</code>, <code>color</code>, <code>condition</code>, <code>mileage_km</code></td></tr>
+            <tr><td>Chiếc xe</td><td><code>brand</code> (66), <code>model</code> (402), <code>mfg_year</code>, <code>body_type</code>, <code>seats</code>, <code>gearbox</code>, <code>fuel</code>, <code>origin</code>, <code>color</code>, <code>mileage_km</code></td></tr>
             <tr><td>Giấy tờ</td><td><code>owners</code>, <code>has_registration</code>, <code>has_accessories</code></td></tr>
             <tr><td>Người bán</td><td><code>seller_is_shop</code>, số tin đang rao, đã bán, điểm và lượt đánh giá</td></tr>
-            <tr><td>Biến cần dự đoán</td><td><code>price_vnd</code>: từ 0 đến 13 019 triệu, skew 5.37</td></tr>
+            <tr><td>Biến cần dự đoán</td><td><code>price_vnd</code>: từ 380 000 đồng đến 12 990 triệu, skew 5.51</td></tr>
           </tbody>
         </table>
       </div>
@@ -112,21 +112,20 @@
 
 <section class="slide">
   <p class="kicker">03 | Kiểm tra chất lượng dữ liệu</p>
-  <h2>Ba lý do khiến ô bị trống</h2>
+  <h2>Hai lý do khiến ô bị trống</h2>
   <div class="body">
     <div class="row">
-      <div class="fig w40"><img src="figures/fig01_missing_by_condition.png" alt="Tỉ lệ ô trống theo tình trạng xe"></div>
+      <div class="fig w45"><img src="figures/fig01_missing_by_column.png" alt="Tỉ lệ ô trống của các cột có ô trống"></div>
       <div class="col">
         <table class="sm">
-          <thead><tr><th>Lý do</th><th>Cột (xe mới / xe đã dùng)</th></tr></thead>
+          <thead><tr><th>Lý do</th><th>Cột</th></tr></thead>
           <tbody>
-            <tr><td><strong>Thiếu do cấu trúc</strong>: form xe mới không hỏi</td><td><code>owners</code> 100% / 50%, <code>has_accessories</code> 100% / 48%, <code>has_registration</code> 100% / 44%, <code>mileage_km</code> 99% / 0%</td></tr>
-            <tr><td><strong>Người bán bỏ trống</strong> mục không bắt buộc</td><td><code>origin</code> 6% / 39%, <code>body_type</code> 26% / 25%, <code>seats</code> 1% / 14%, <code>color</code> 14% / 6%</td></tr>
-            <tr><td><strong>Chưa có lượt bán, đánh giá</strong></td><td><code>seller_avg_rating</code> và <code>seller_total_rating</code> 59% / 54%, <code>seller_sold_ads</code> 57% / 32%</td></tr>
+            <tr><td><strong>Người bán bỏ trống</strong> mục không bắt buộc</td><td><code>owners</code> 50%, <code>has_accessories</code> 48%, <code>has_registration</code> 44%, <code>origin</code> 39%, <code>body_type</code> 25%, <code>seats</code> 14% (chưa tính 490 tin ghi <code>Khác</code>), <code>color</code> 6%, <code>mileage_km</code> 2 tin</td></tr>
+            <tr><td><strong>Chưa có lượt bán, đánh giá</strong></td><td><code>seller_avg_rating</code> và <code>seller_total_rating</code> 54%, <code>seller_sold_ads</code> 32%</td></tr>
           </tbody>
         </table>
-        <p class="note">11 cột có ô trống; 17 cột còn lại không thiếu ô nào.</p>
-        <p class="key"><b>Quyết định</b>Chỉ giữ xe đã dùng, nên kiểu thiếu do cấu trúc không còn. Ba cột giấy tờ ở xe đã dùng vẫn trống 44 - 50% vì người bán bỏ qua.</p>
+        <p class="note">13 cột có ô trống (11 trên hình, cộng 2 cột metadata); 16 cột còn lại không thiếu ô nào.</p>
+        <p class="key"><b>Quyết định</b>Kiểm tra tiếp xem việc người bán bỏ trống có liên quan tới giá không; các ô trống, cùng ba cột người bán, được điền ở bước tiền xử lý.</p>
       </div>
     </div>
   </div>
@@ -150,7 +149,7 @@
             <tr><td><code>has_accessories</code></td><td class="n">45%</td><td class="n">56%</td><td class="n">1.00</td><td class="n">1.00</td></tr>
           </tbody>
         </table>
-        <p class="note">Giá tương đối: giá chia cho median giá các tin cùng dòng xe và cùng năm sản xuất (xe đã dùng).</p>
+        <p class="note">Giá tương đối: giá chia cho median giá các tin cùng dòng xe và cùng năm sản xuất. Tỉ lệ thiếu của <code>seats</code> tính cả 490 tin ghi <code>Khác</code> (thiếu ẩn).</p>
         <p class="key"><b>Kết luận</b>Việc bỏ trống phụ thuộc vào người bán, không phụ thuộc vào giá: có thể điền dựa trên các cột khác.</p>
       </div>
       <div class="fig"><img src="figures/fig02_missing_correlation.png" alt="Tương quan giữa các cờ bị thiếu"></div>
@@ -160,14 +159,14 @@
 
 <section class="slide">
   <p class="kicker">03 | Kiểm tra chất lượng dữ liệu</p>
-  <h2>Thiếu ẩn, giá sai và tin trùng</h2>
+  <h2>Thiếu ẩn, giá sai và tin bị trùng</h2>
   <div class="body">
     <table class="sm">
       <thead><tr><th>Vấn đề</th><th>Kết quả kiểm tra</th><th>Cách xử lý</th></tr></thead>
       <tbody>
         <tr><td>Thiếu ẩn</td><td>490 tin số ghế <code>Khác</code>; 595 tin dưới 1 000 km dù xe từ 2 năm tuổi (116 tin đúng 0 km); 55 tin trên 500 000 km (888 888, 999 999)</td><td>đổi thành ô trống</td></tr>
-        <tr><td>Giá rác</td><td>32 tin dưới 20 triệu: dịch vụ, tìm mua, giá gõ thiếu số (Mazda CX-5 2015 rao 380 000 đồng); cờ <code>is_price_not_valid</code> không đánh dấu tin nào</td><td>bỏ tin</td></tr>
-        <tr><td>Tin trùng</td><td>179 tin đăng lại cùng một chiếc xe</td><td>bỏ trước khi chia tập, giữ tin mới nhất</td></tr>
+        <tr><td>Giá rác</td><td>27 tin dưới 20 triệu: dịch vụ, tìm mua, giá gõ thiếu số (Mazda CX-5 2015 rao 380 000 đồng); cờ <code>is_price_not_valid</code> không đánh dấu tin nào</td><td>bỏ tin</td></tr>
+        <tr><td>Tin bị trùng</td><td>179 tin đăng lại cùng một chiếc xe</td><td>bỏ trước khi chia tập, giữ tin mới nhất</td></tr>
       </tbody>
     </table>
     <p class="key"><b>Nguyên tắc</b>Các luật ở đây cố định theo từng dòng, không học con số nào từ dữ liệu, nên áp dụng trước khi chia tập không gây rò rỉ.</p>
@@ -176,12 +175,15 @@
 
 <section class="slide">
   <p class="kicker">03 | Kiểm tra chất lượng dữ liệu</p>
-  <h2>Phạm vi: 85 dòng xe phổ biến, rồi chia train / validation / test</h2>
+  <h2>Phạm vi: 85 dòng xe có từ 30 tin, rồi chia train / validation / test</h2>
   <div class="body">
-    <div class="fig"><img src="figures/fig03_scope.png" alt="Tỉ lệ tin xe đã dùng được phủ theo số dòng xe"></div>
+    <div class="row">
+      <div class="fig"><img src="figures/fig03_scope.png" alt="Tỉ lệ tin được phủ theo số dòng xe"></div>
+      <div class="fig"><img src="figures/fig04_listings_per_model.png" alt="Số tin của từng dòng xe, xếp từ nhiều đến ít"></div>
+    </div>
     <div class="row" style="flex: 0 0 auto">
       <div class="col">
-        <p class="key"><b>Quyết định</b>Sau các luật còn 10 479 tin thuộc 434 dòng xe. Giữ 85 dòng có từ 30 tin (77.9% số tin): sau mốc này mỗi dòng còn chưa tới 4 - 5 tin trong tập test.</p>
+        <p class="key"><b>Quyết định</b>Sau các luật còn 10 479 tin thuộc 434 dòng xe (kể cả các nhóm <code>Dòng khác</code>). 85 dòng có từ 30 tin phủ 77.9% số tin; từ dòng thứ 86 trở đi mỗi dòng dưới 30 tin, tức chưa tới 4 - 5 tin trong tập test, quá ít để đánh giá trên từng dòng.</p>
       </div>
       <div class="col">
         <table class="sm">
@@ -204,7 +206,7 @@
   <p class="kicker">04 | Khám phá dữ liệu</p>
   <h2>Giá lệch phải mạnh: mô hình học trên log10(giá)</h2>
   <div class="body">
-    <div class="fig"><img src="figures/fig04_target.png" alt="Phân phối giá rao trên thang thường và thang log"></div>
+    <div class="fig"><img src="figures/fig05_target.png" alt="Phân phối giá rao trên thang thường và thang log"></div>
     <p class="key"><b>Nhận xét</b>Trên thang thường, mọi tin trên 1 295 triệu đều bị coi là xa phần đông (4.5%). Trên thang log, phân phối gần đối xứng, chỉ 3.9% tin nằm ngoài khoảng 107 - 2 261 triệu, phần lớn là xe sang hoặc xe rất cũ có thật.</p>
   </div>
 </section>
@@ -221,7 +223,7 @@
         </ul>
         <p class="key"><b>Hệ quả</b>Các phân tích sau luôn so trong cùng dòng xe, và baseline đoán giá theo dòng xe và đời.</p>
       </div>
-      <div class="fig"><img src="figures/fig05_price_by_model.png" alt="Giá rao của 15 dòng xe nhiều tin nhất"></div>
+      <div class="fig"><img src="figures/fig06_price_by_model.png" alt="Giá rao của 15 dòng xe nhiều tin nhất"></div>
     </div>
   </div>
 </section>
@@ -231,7 +233,7 @@
   <h2>Mỗi năm tuổi, xe mất bao nhiêu giá?</h2>
   <div class="body">
     <div class="row">
-      <div class="fig w60"><img src="figures/fig06_depreciation_by_brand.png" alt="Giá còn lại theo tuổi xe"></div>
+      <div class="fig w60"><img src="figures/fig07_depreciation_by_brand.png" alt="Giá còn lại theo tuổi xe"></div>
       <div class="col">
         <table class="xs">
           <thead><tr><th>Hãng</th><th class="n">Số tin</th><th class="n">Giảm / năm</th><th class="n">Còn lại, 12 năm</th></tr></thead>
@@ -259,7 +261,7 @@
   <h2>Cùng dòng xe và cùng đời: số km, nơi bán chỉ làm giá chênh vài %</h2>
   <div class="body">
     <div class="row">
-      <div class="fig w55"><img src="figures/fig07_km_effect.png" alt="Giá chênh so với median theo số km mỗi năm"></div>
+      <div class="fig w55"><img src="figures/fig08_km_effect.png" alt="Giá chênh so với median theo số km mỗi năm"></div>
       <div class="col">
         <table class="sm">
           <thead><tr><th>So sánh</th><th class="n">Số cặp dòng xe + đời</th><th class="n">Tỉ số giá median</th></tr></thead>
@@ -284,8 +286,8 @@
   <div class="body">
     <div class="row">
       <div class="col w60">
-        <div class="fig"><img src="figures/fig08_outliers.png" alt="Giá của mỗi tin so với xe gần giống, trước khi bỏ"></div>
-        <div class="fig"><img src="figures/fig09_outliers_removed.png" alt="Giá so với xe gần giống sau khi bỏ giá vô lý"></div>
+        <div class="fig"><img src="figures/fig09_outliers.png" alt="Giá của mỗi tin so với xe gần giống, trước khi bỏ"></div>
+        <div class="fig"><img src="figures/fig10_outliers_removed.png" alt="Giá so với xe gần giống sau khi bỏ giá vô lý"></div>
       </div>
       <div class="col">
         <ul class="points sm">
@@ -319,7 +321,7 @@
         </ul>
         <p class="key"><b>Quyết định</b>Kiểu dáng, số ghế, xuất xứ điền theo dòng xe; màu và ba cột giấy tờ giữ nhóm riêng <code>không rõ</code>.</p>
       </div>
-      <div class="fig"><img src="figures/fig10_imputation_check.png" alt="Tỉ lệ điền đúng của hai cách"></div>
+      <div class="fig"><img src="figures/fig11_imputation_check.png" alt="Tỉ lệ điền đúng của hai cách"></div>
     </div>
   </div>
 </section>
@@ -370,7 +372,7 @@
   <p class="kicker">06 | Xây dựng mô hình</p>
   <h2>Ảnh hưởng của tham số</h2>
   <div class="body">
-    <div class="fig"><img src="figures/fig11_hyperparameters.png" alt="R² trên train và validation khi thay đổi từng tham số"></div>
+    <div class="fig"><img src="figures/fig12_hyperparameters.png" alt="R² trên train và validation khi thay đổi từng tham số"></div>
     <table class="sm">
       <thead><tr><th>Mô hình</th><th>Tham số</th><th class="n">Đang dùng</th><th class="n">R²</th><th class="n">Tốt nhất</th><th class="n">R²</th><th class="n">Chênh</th><th class="n">± CV</th></tr></thead>
       <tbody>
@@ -431,9 +433,9 @@
   <h2>Dự đoán so với giá thật, và mô hình dựa vào cột nào</h2>
   <div class="body">
     <div class="row">
-      <div class="fig w40"><img src="figures/fig12_pred_vs_true.png" alt="Giá dự đoán so với giá thật trên test"></div>
+      <div class="fig w40"><img src="figures/fig13_pred_vs_true.png" alt="Giá dự đoán so với giá thật trên test"></div>
       <div class="col">
-        <div class="fig"><img src="figures/fig13_feature_importance.png" alt="Permutation importance trên test"></div>
+        <div class="fig"><img src="figures/fig14_feature_importance.png" alt="Permutation importance trên test"></div>
         <ul class="points sm">
           <li>89.6% tin lệch không quá 20%; 16 tin (1.3%) lệch quá 50% (màu cam), phần lớn được đoán cao hơn giá rao.</li>
           <li>Xáo trộn <code>brand_model</code> làm R² giảm 0.686, <code>age</code> 0.560: dòng xe và đời xe quyết định giá, khớp với phần khám phá.</li>
@@ -519,9 +521,9 @@
   <p class="kicker">08 | Kết luận</p>
   <h2>Kết quả và trả lời ba câu hỏi</h2>
   <div class="body">
-    <p class="key"><b>Kết quả</b>Trên 85 dòng xe phổ biến (77.9% số tin xe đã dùng), random forest đạt R² 0.947 trên test và đoán một nửa số xe lệch không quá 5.7% giá rao, so với 7.2% của cách tra giá median xe cùng dòng và đời.</p>
+    <p class="key"><b>Kết quả</b>Trên 85 dòng xe phổ biến (77.9% số tin sau khi làm sạch), random forest đạt R² 0.947 trên test và đoán một nửa số xe lệch không quá 5.7% giá rao, so với 7.2% của cách tra giá median xe cùng dòng và đời.</p>
     <div class="cards">
-      <div class="card"><h3>Thiếu gì, điền thế nào</h3><p>Ba kiểu thiếu: do cấu trúc, thiếu ẩn, người bán bỏ trống; không liên quan tới giá. Điền theo dòng xe đúng 91%, 91%, 67% với kiểu dáng, số ghế, xuất xứ (so với 41%, 53%, 53%).</p></div>
+      <div class="card"><h3>Thiếu gì, điền thế nào</h3><p>Ba kiểu thiếu: thiếu ẩn, người bán bỏ trống, người bán chưa có lượt bán / đánh giá; không liên quan tới giá. Điền theo dòng xe đúng 91%, 91%, 67% với kiểu dáng, số ghế, xuất xứ (so với 41%, 53%, 53%).</p></div>
       <div class="card"><h3>Mất giá mỗi năm</h3><p>Trung bình 8.8% khi so trong cùng dòng xe; Mazda giữ giá tốt nhất (6.3%), Mercedes Benz mất nhanh nhất (13.6%), Toyota 8.2%.</p></div>
       <div class="card"><h3>Số km, thành phố, xuất xứ</h3><p>Chỉ vài %: dưới 5 000 km/năm +2.6%, trên 30 000 km/năm -2.8%; Hà Nội / TP.HCM 0.995; nhập khẩu / lắp ráp 1.007.</p></div>
     </div>

@@ -1,9 +1,11 @@
-"""Thu thập tin rao bán ô tô trên Chợ Tốt ở TP.HCM và Hà Nội qua API công khai, khoảng 1 request mỗi giây.
+"""Thu thập tin rao bán ô tô đã qua sử dụng trên Chợ Tốt ở TP.HCM và Hà Nội qua API công khai, khoảng 1 request
+mỗi giây.
 
 Cách dùng: python crawl_chotot_oto.py <thư_mục> [--recrawl]
 
-1. Lấy toàn bộ tin của từng thành phố (50 tin mỗi trang) và ghi vào raw_ads.jsonl. Nếu file đã có, script dùng lại
-   file đó, trừ khi có --recrawl.
+1. Lấy toàn bộ tin xe đã qua sử dụng (condition_ad=1) của từng thành phố (50 tin mỗi trang) và ghi vào raw_ads.jsonl.
+   Xe mới bị loại ngay từ truy vấn: giá xe mới do hãng niêm yết, còn số km, số đời chủ không áp dụng cho xe mới. Nếu
+   file đã có, script dùng lại file đó, trừ khi có --recrawl.
 2. Các trường kiểu dáng, số ghế, xuất xứ, màu, hộp số... được API trả về dạng mã số. Với mỗi mã chưa biết, script gọi
    API chi tiết của một tin có mã đó để lấy nhãn chữ, lưu vào labels.json.
 3. Ghi chotot_oto.csv đã bỏ thông tin cá nhân: tên, ID tài khoản, ảnh, mô tả, địa chỉ, tọa độ, biển số. Số điện thoại
@@ -23,10 +25,11 @@ from datetime import datetime, timedelta, timezone
 BASE = "https://gateway.chotot.com"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 CATEGORY = 2010
+USED = 1  # condition_ad: 1 = đã sử dụng, 2 = mới
 REGIONS = {13000: "TP.HCM", 12000: "Hà Nội"}
 PAGE, MAX_PER_QUERY = 50, 10000
-CODED = ["cartype", "carseats", "carorigin", "carcolor", "gearbox", "fuel", "condition_ad",
-         "number_of_owners", "valid_registration", "include_accessories"]
+CODED = ["cartype", "carseats", "carorigin", "carcolor", "gearbox", "fuel", "number_of_owners",
+         "valid_registration", "include_accessories"]
 VN = timezone(timedelta(hours=7))
 PHONE = re.compile(r"(?<![\d.,])(?:\+?84\s?|0)[35789](?:[\s.\-]?\d){8}(?![\d.,])")
 PLATE = re.compile(r"(?<![\w-])\d{2}[A-Z]{1,2}\d?-\d{3}\.?\d{2}(?![\w-])", re.I)
@@ -50,15 +53,20 @@ def log(msg):
     print(datetime.now().strftime("%H:%M:%S"), msg, flush=True)
 
 
+def listing_url(region, limit, offset):
+    return (f"{BASE}/v1/public/ad-listing?cg={CATEGORY}&region_v2={region}&condition_ad={USED}"
+            f"&limit={limit}&o={offset}")
+
+
 def crawl(raw_path):
     seen = set()
     with open(raw_path, "w", encoding="utf-8") as out:
         for region, city in REGIONS.items():
-            total = get(f"{BASE}/v1/public/ad-listing?cg={CATEGORY}&region_v2={region}&limit=1&o=0")["total"]
+            total = get(listing_url(region, 1, 0))["total"]
             if total > MAX_PER_QUERY:
                 log(f"{city}: {total} tin, vượt giới hạn {MAX_PER_QUERY} của một truy vấn; chỉ lấy được {MAX_PER_QUERY}")
             for offset in range(0, min(total, MAX_PER_QUERY), PAGE):
-                page = get(f"{BASE}/v1/public/ad-listing?cg={CATEGORY}&region_v2={region}&limit={PAGE}&o={offset}")
+                page = get(listing_url(region, PAGE, offset))
                 if not page or not page.get("ads"):
                     break
                 for ad in page["ads"]:
@@ -103,6 +111,8 @@ def write_csv(ads, labels, csv_path):
 
     rows = []
     for ad in ads:
+        if ad.get("condition_ad", USED) != USED:  # raw_ads.jsonl cũ có thể còn tin xe mới
+            continue
         seller = ad.get("seller_info") or {}
         rows.append({
             "list_id": ad["list_id"],
@@ -120,7 +130,6 @@ def write_csv(ads, labels, csv_path):
             "fuel": label(ad, "fuel"),
             "origin": label(ad, "carorigin"),
             "color": label(ad, "carcolor"),
-            "condition": label(ad, "condition_ad"),
             "mileage_km": ad.get("mileage_v2"),
             "owners": label(ad, "number_of_owners"),
             "has_registration": label(ad, "valid_registration"),

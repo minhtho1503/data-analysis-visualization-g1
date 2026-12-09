@@ -7,22 +7,22 @@ window.G1.projects.push({
   problem: [
     "**Regression**: predict the asking price (VND) of a used car from its listing: the car (brand, model, manufacturing year, mileage, body type, seats, fuel, gearbox, origin, colour), its papers, the location, the seller and the listing title.",
     "**Context**: the price of a used car depends on many things at once, so buyers rarely know whether an asking price is fair and sellers rarely know what to ask.",
-    "**Missing data**: new-car listings have no mileage or ownership fields (structural missingness), some values are hidden missing (seats 'Other', near-zero mileage on old cars), and sellers leave optional fields blank. Each kind is handled according to why it is missing.",
-    "**Scope**: used cars of the 85 models with at least 30 clean listings (77.9% of used-car listings); rare models and the catch-all 'other model' groups are too few or too mixed to learn.",
+    "**Missing data**: some values are hidden missing (seats 'Other', near-zero mileage on old cars), sellers leave optional fields blank, and seller statistics are empty for sellers with no sales or ratings yet. Each kind is handled according to why it is missing.",
+    "**Scope**: used cars of the 85 models with at least 30 clean listings (77.9% of the cleaned listings); rare models and the catch-all 'other model' groups are too few or too mixed to learn.",
     "**Models**: two baselines (mean price, median price of the same model and year), then linear regression, kNN, decision tree, random forest and gradient boosting from scikit-learn, sharing one preprocessing `Pipeline`.",
     "**Evaluation**: R² on log10(price), plus median absolute percentage error; models are selected by 5-fold cross-validation and validation, then scored once on the test set.",
   ],
   dataset: {
     name: "Chợ Tốt car listings (collected by the group)",
     url: "https://github.com/minhtho1503/data-analysis-visualization-g1/tree/main/projects/tabular/data",
-    samples: "12,237 raw listings (30 columns); 8,111 used for modelling: train 5,677 / validation 1,218 / test 1,216",
+    samples: "10,686 raw used-car listings (29 columns); 8,111 used for modelling: train 5,677 / validation 1,218 / test 1,216",
     features: "brand, model, manufacturing year, body type, seats, gearbox, fuel, origin, colour, mileage, owners, registration, accessories, city, district, seller statistics, number of images, title keywords; target: price_vnd",
     description:
-      "All car listings visible on Chợ Tốt on 20/11/2026 in Ho Chi Minh City (8,840) and Hanoi (3,397), collected through the site's public listing API. Seller names, account IDs, free-text descriptions, addresses, coordinates and licence plates were dropped. Main issues among used cars: missing origin (39%), ownership fields (44-50%) and body type (25%), hidden missing values, junk and mistyped prices, and 179 reposted cars.",
+      "All used-car listings visible on Chợ Tốt on 20/11/2026 in Ho Chi Minh City (7,575) and Hanoi (3,111), collected through the site's public listing API; new cars are excluded at collection time because their prices are set by the manufacturer and mileage or ownership do not apply. Seller names, account IDs, free-text descriptions, addresses, coordinates and licence plates were dropped. Main issues: missing origin (39%), ownership fields (44-50%) and body type (25%), hidden missing values, junk and mistyped prices, and 179 reposted cars.",
   },
   workflow: [
-    { title: "Collect and describe the data", detail: "Crawl both cities through the public API, map coded fields to labels, anonymise sellers, and summarise every column." },
-    { title: "Data quality and missing values", detail: "Separate structural, hidden and seller-left-blank missing values; test whether missingness depends on the seller, relates to price or co-occurs; fix junk prices and reposts; keep 85 common models; split 70/15/15." },
+    { title: "Collect and describe the data", detail: "Crawl used-car listings in both cities through the public API, map coded fields to labels, anonymise sellers, and summarise every column." },
+    { title: "Data quality and missing values", detail: "Separate hidden missing values, fields left blank by the seller and empty seller statistics; test whether missingness depends on the seller, relates to price or co-occurs; fix junk prices and reposts; keep 85 common models; split 70/15/15." },
     { title: "Exploratory analysis", detail: "Price on linear and log scales, price by model, value left by age within the same model for each brand, the effect of mileage, city, origin and seller type, and prices far from similar cars." },
     { title: "Preprocessing", detail: "Drop prices below 0.3 or above 3 times similar cars, build features, fill body type, seats and origin with the most common value of the same model (a custom transformer fitted on train, checked by hiding known values), encode and scale." },
     { title: "Modelling", detail: "Compare two baselines and five regressors with cross-validation and validation, check the hyperparameters in use against the best values, and measure how the missing-value strategy changes the model." },
@@ -41,7 +41,7 @@ window.G1.projects.push({
     { model: "Gradient boosting", metric: "R² (log price) · median error", value: "0.947 · 6.2%" },
   ],
   questions: [
-    { q: "Why are values missing?", a: "Three kinds: structural (new cars have no mileage or ownership fields), hidden (seats 'Other', near-zero mileage on old cars) and left blank by the seller. Blank fields go missing together and depend on the seller, but not on price: for the same model and year, listings with and without a value have the same relative price (1.00)." },
+    { q: "Why are values missing?", a: "Three kinds: hidden (seats 'Other', near-zero mileage on old cars), left blank by the seller, and empty seller statistics for sellers with no sales or ratings yet. Blank fields go missing together and depend on the seller, but not on price: for the same model and year, listings with and without a value have the same relative price (1.00)." },
     { q: "How should they be filled?", a: "Hiding 20% of known values and filling them back: the most common value of the same model is right 91% of the time for body type and seats and 67% for origin, against 41%, 53% and 53% for one overall value. Colour and ownership cannot be inferred from the model and stay as an 'unknown' group." },
     { q: "Does the filling strategy change the model?", a: "Barely: on the 628 validation listings with missing values, filling by model gives 6.2% median error and simple filling 6.0%, because the model already sees the car model. What matters is not dropping rows: dropping incomplete rows keeps only 2,784 of 5,677 training listings and raises the error to 7.6%." },
     { q: "How fast do cars lose value?", a: "About 8.8% per year of age within the same model; Mazda keeps value best (6.3% a year, 49% left at 12 years), Mercedes-Benz loses it fastest (13.6%, 20% left), Toyota is in the middle (8.2%)." },
