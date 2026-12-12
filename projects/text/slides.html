@@ -95,8 +95,8 @@
       <div class="node hot" style="width: 170px"><h3>Đánh giá</h3><p>một lần trên test</p></div>
     </div>
     <ul class="points">
-      <li><strong>Bộ phân lớp:</strong> so sánh Naive Bayes, Logistic Regression và LinearSVC của scikit-learn trên cùng đặc trưng TF-IDF.</li>
-      <li><strong>Biểu diễn:</strong> giữ bộ phân lớp tốt nhất, thay TF-IDF bằng embedding câu tiếng Việt để xem cách biểu diễn có giúp ích không.</li>
+      <li><strong>Bộ phân lớp:</strong> so sánh Naive Bayes, Logistic Regression và LinearSVC của scikit-learn trên cùng đặc trưng TF-IDF, cùng mốc Majority (luôn đoán lớp phổ biến nhất).</li>
+      <li><strong>Biểu diễn:</strong> huấn luyện lại Logistic Regression và LinearSVC trên embedding câu tiếng Việt để xem cách biểu diễn có giúp ích không.</li>
       <li><strong>Mất cân bằng nhãn:</strong> chọn mô hình theo macro-F1; Logistic Regression và LinearSVC dùng <code>class_weight="balanced"</code>.</li>
       <li><strong>Tập test</strong> chỉ được dùng sau khi đã chọn xong mô hình, để điểm số phản ánh đúng câu chưa từng thấy.</li>
     </ul>
@@ -307,7 +307,7 @@
       <li><b>Bước 2</b><h3>Làm sạch</h3><code>clean_text()</code>: viết thường, tên ẩn danh thành <code>personname</code>, bỏ dấu câu và chữ số, đổi viết tắt.</li>
       <li><b>Bước 3</b><h3>Tách từ</h3><code>pyvi</code> nối các âm tiết của một từ bằng <code>_</code>; 49 749 từ nhiều âm tiết.</li>
       <li><b>Bước 4</b><h3>Mã hóa nhãn</h3><code>LabelEncoder</code> cho <code>sentiment</code> và <code>topic</code>.</li>
-      <li><b>Bước 5</b><h3>TF-IDF</h3>Unigram và bigram, bỏ n-gram chỉ gặp một lần, chuẩn hóa L2: 13 025 đặc trưng.</li>
+      <li><b>Bước 5</b><h3>TF-IDF</h3>Unigram và bigram, <code>min_df=2</code>, <code>sublinear_tf</code>, chuẩn hóa L2: 13 025 đặc trưng.</li>
     </ol>
     <table class="sm">
       <thead><tr><th>Bước</th><th>Ví dụ</th><th>Dùng cho</th></tr></thead>
@@ -328,9 +328,10 @@
   <p class="kicker">06 | Xây dựng mô hình</p>
   <h2>So sánh ba bộ phân lớp trên TF-IDF</h2>
   <div class="body">
-    <div class="fig"><img src="figures/fig05_model_comparison.png" alt="Macro-F1 validation của ba bộ phân lớp trên TF-IDF"></div>
+    <div class="fig"><img src="figures/fig05_model_comparison.png" alt="Accuracy và macro-F1 validation của các bộ phân lớp trên TF-IDF"></div>
     <ul class="points sm">
-      <li>Tham số mặc định; Logistic Regression và LinearSVC dùng <code>class_weight="balanced"</code>. Macro-F1 trên val.</li>
+      <li>Tham số mặc định; Logistic Regression và LinearSVC dùng <code>class_weight="balanced"</code>. Mỗi mô hình là một <code>Pipeline</code> (TF-IDF + bộ phân lớp), fit trên train, chấm trên val.</li>
+      <li>Mốc Majority không học gì: accuracy val 0.509 và 0.727 nhưng macro-F1 chỉ 0.225 và 0.211.</li>
       <li>Naive Bayes có accuracy 0.886 nhưng macro-F1 chỉ 0.605 với <code>sentiment</code>: tốt ở lớp lớn, kém ở lớp nhỏ như <code>neutral</code> và <code>others</code>.</li>
     </ul>
     <p class="key"><b>Nhận xét</b>LinearSVC tốt nhất ở cả hai nhãn (0.773 với <code>sentiment</code>, 0.748 với <code>topic</code>), Logistic Regression kém khoảng 2 điểm.</p>
@@ -339,25 +340,27 @@
 
 <section class="slide">
   <p class="kicker">06 | Xây dựng mô hình</p>
-  <h2>TF-IDF và embedding tiếng Việt với LinearSVC</h2>
+  <h2>TF-IDF và embedding tiếng Việt</h2>
   <div class="body">
-    <div class="row">
+    <div class="fig"><img src="figures/fig05b_tfidf_vs_embedding_val.png" alt="Macro-F1 validation trên TF-IDF và trên embedding"></div>
+    <div class="row" style="flex: 0 0 auto">
       <div class="col w55">
-        <table>
-          <thead><tr><th>Macro-F1 trên val</th><th class="n">TF-IDF</th><th class="n">Embedding</th></tr></thead>
+        <table class="sm">
+          <thead><tr><th>Macro-F1 trên val</th><th>Bộ phân lớp</th><th class="n">TF-IDF</th><th class="n">Embedding</th></tr></thead>
           <tbody>
-            <tr><td><code>sentiment</code></td><td class="n">0.7729</td><td class="n"><strong>0.8244</strong></td></tr>
-            <tr><td><code>topic</code></td><td class="n">0.7484</td><td class="n"><strong>0.7496</strong></td></tr>
+            <tr><td><code>sentiment</code></td><td>Logistic Regression</td><td class="n">0.7525</td><td class="n">0.7728</td></tr>
+            <tr><td></td><td>LinearSVC</td><td class="n">0.7729</td><td class="n"><strong>0.8244</strong></td></tr>
+            <tr><td><code>topic</code></td><td>Logistic Regression</td><td class="n">0.7271</td><td class="n">0.7049</td></tr>
+            <tr><td></td><td>LinearSVC</td><td class="n">0.7484</td><td class="n"><strong>0.7503</strong></td></tr>
           </tbody>
         </table>
-        <p class="key"><b>Nhận xét</b>Với <code>sentiment</code>, embedding tốt hơn rõ rệt (+5.2 điểm); với <code>topic</code>, hai cách gần như bằng nhau. Theo cách chọn mô hình, embedding + LinearSVC là mô hình cuối cùng cho cả hai nhãn.</p>
       </div>
       <div class="col">
-        <ul class="points">
-          <li>Giữ LinearSVC, chỉ thay cách biểu diễn câu.</li>
-          <li>Embedding: <code>AITeamVN/Vietnamese_Embedding</code>, vector 1 024 chiều, giấy phép Apache 2.0.</li>
-          <li>Có thể vì cảm xúc phụ thuộc vào nghĩa của cả câu, còn chủ đề thường lộ ra qua vài từ khóa mà TF-IDF đã bắt được.</li>
+        <ul class="points sm">
+          <li><code>AITeamVN/Vietnamese_Embedding</code> (BGE-M3), vector 1 024 chiều, nhận câu chưa tách từ.</li>
+          <li>Không dùng Majority (không nhìn đặc trưng) và Naive Bayes (<code>MultinomialNB</code> cần giá trị không âm).</li>
         </ul>
+        <p class="key"><b>Nhận xét</b>Embedding giúp <code>sentiment</code> (+5.1 và +2.0 điểm), không giúp <code>topic</code>. Embedding + LinearSVC là mô hình cuối cùng cho cả hai nhãn.</p>
       </div>
     </div>
   </div>
@@ -375,21 +378,25 @@
         <table class="sm">
           <thead><tr><th>Nhãn</th><th>Mô hình</th><th class="n">Accuracy</th><th class="n">Macro-F1</th></tr></thead>
           <tbody>
-            <tr><td><code>sentiment</code></td><td>Naive Bayes, TF-IDF</td><td class="n">0.8699</td><td class="n">0.5955</td></tr>
+            <tr><td><code>sentiment</code></td><td>Majority</td><td class="n">0.5022</td><td class="n">0.2229</td></tr>
+            <tr><td></td><td>Naive Bayes, TF-IDF</td><td class="n">0.8699</td><td class="n">0.5955</td></tr>
             <tr><td></td><td>Logistic Regression, TF-IDF</td><td class="n">0.8692</td><td class="n">0.7201</td></tr>
             <tr><td></td><td>LinearSVC, TF-IDF</td><td class="n">0.8961</td><td class="n">0.7388</td></tr>
-            <tr class="best"><td></td><td>LinearSVC, embedding</td><td class="n">0.9169</td><td class="n">0.8011</td></tr>
-            <tr><td><code>topic</code></td><td>Naive Bayes, TF-IDF</td><td class="n">0.8184</td><td class="n">0.5440</td></tr>
+            <tr><td></td><td>Logistic Regression, embedding</td><td class="n">0.8793</td><td class="n">0.7643</td></tr>
+            <tr class="best"><td></td><td>LinearSVC, embedding</td><td class="n">0.9169</td><td class="n">0.8007</td></tr>
+            <tr><td><code>topic</code></td><td>Majority</td><td class="n">0.7233</td><td class="n">0.2099</td></tr>
+            <tr><td></td><td>Naive Bayes, TF-IDF</td><td class="n">0.8184</td><td class="n">0.5440</td></tr>
             <tr><td></td><td>Logistic Regression, TF-IDF</td><td class="n">0.8143</td><td class="n">0.7283</td></tr>
             <tr><td></td><td>LinearSVC, TF-IDF</td><td class="n">0.8547</td><td class="n">0.7516</td></tr>
+            <tr><td></td><td>Logistic Regression, embedding</td><td class="n">0.7896</td><td class="n">0.7119</td></tr>
             <tr class="best"><td></td><td>LinearSVC, embedding</td><td class="n">0.8500</td><td class="n">0.7522</td></tr>
           </tbody>
         </table>
       </div>
       <div class="col">
-        <div class="card hot"><h3>sentiment, macro-F1</h3><p class="stat">0.8011</p><p>+6.2 điểm so với TF-IDF</p></div>
+        <div class="card hot"><h3>sentiment, macro-F1</h3><p class="stat">0.8007</p><p>+6.2 điểm so với LinearSVC trên TF-IDF</p></div>
         <div class="card"><h3>topic, macro-F1</h3><p class="stat">0.7522</p><p>gần như bằng TF-IDF (0.7516)</p></div>
-        <p class="note">Tập test 3 166 câu, dùng một lần. Thứ tự các mô hình giống trên val. Weighted-F1 0.917 và 0.857, cao hơn mô hình Logistic Regression của bài báo gốc (khoảng 0.88 và 0.84).</p>
+        <p class="note">Tập test 3 166 câu, dùng một lần. Mô hình cuối cùng cũng tốt nhất trên test. Thứ tự còn lại giống val, trừ Logistic Regression embedding vượt LinearSVC TF-IDF ở <code>sentiment</code> (0.7643 so với 0.7388; trên val 0.7728 so với 0.7729). Weighted-F1 0.917 và 0.857, cao hơn mô hình Logistic Regression của bài báo gốc (khoảng 0.88 và 0.84).</p>
       </div>
     </div>
   </div>
@@ -402,7 +409,7 @@
     <div class="fig"><img src="figures/fig06_confusion_matrices.png" alt="Ma trận nhầm lẫn của mô hình cuối cùng"></div>
     <ul class="points sm">
       <li>Mô hình cuối cùng, chuẩn hóa theo hàng: mỗi hàng là một lớp thực tế.</li>
-      <li>Recall 95.0% với <code>negative</code>, 92.8% với <code>positive</code>, 53.3% với <code>neutral</code>; với chủ đề, <code>others</code> chỉ đạt 56.0%.</li>
+      <li>Recall 95.0% với <code>negative</code>, 92.8% với <code>positive</code>, 53.3% với <code>neutral</code> (28.7% bị đoán là <code>positive</code>, 18.0% là <code>negative</code>); với chủ đề, <code>others</code> chỉ đạt 56.0%.</li>
     </ul>
     <p class="key"><b>Nhận xét</b>Lỗi tập trung ở hai lớp nhỏ, <code>neutral</code> và <code>others</code>.</p>
   </div>
@@ -417,8 +424,8 @@
         <table>
           <thead><tr><th>Nhãn</th><th>Lớp</th><th class="n">Nhóm</th><th class="n">Bài báo</th><th class="n">Chênh</th></tr></thead>
           <tbody>
-            <tr><td><code>sentiment</code></td><td>negative</td><td class="n">0.9409</td><td class="n">0.9052</td><td class="n">+0.036</td></tr>
-            <tr><td></td><td>neutral</td><td class="n">0.5251</td><td class="n">0.3399</td><td class="n"><strong>+0.185</strong></td></tr>
+            <tr><td><code>sentiment</code></td><td>negative</td><td class="n">0.9413</td><td class="n">0.9052</td><td class="n">+0.036</td></tr>
+            <tr><td></td><td>neutral</td><td class="n">0.5235</td><td class="n">0.3399</td><td class="n"><strong>+0.184</strong></td></tr>
             <tr><td></td><td>positive</td><td class="n">0.9374</td><td class="n">0.9132</td><td class="n">+0.024</td></tr>
             <tr><td><code>topic</code></td><td>facility</td><td class="n">0.9060</td><td class="n">0.8873</td><td class="n">+0.019</td></tr>
             <tr><td></td><td>lecturer</td><td class="n">0.9149</td><td class="n">0.9112</td><td class="n">+0.004</td></tr>
@@ -432,18 +439,9 @@
           <li>So với mô hình Logistic Regression của bài báo trên cùng tập test.</li>
           <li>F1 cao hơn ở cả 7 lớp, tăng nhiều nhất ở các lớp nhỏ và khó: <code>neutral</code>, <code>others</code>, <code>program</code>.</li>
         </ul>
-        <p class="key"><b>Nhận xét</b><code>neutral</code> (0.53) và <code>others</code> (0.46) vẫn là hai lớp yếu nhất.</p>
+        <p class="key"><b>Nhận xét</b><code>neutral</code> (0.52) và <code>others</code> (0.46) vẫn là hai lớp yếu nhất.</p>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="slide">
-  <p class="kicker">07 | Đánh giá và phân tích lỗi</p>
-  <h2>TF-IDF và embedding trên tập test</h2>
-  <div class="body">
-    <div class="fig"><img src="figures/fig07_tfidf_vs_embedding.png" alt="LinearSVC trên TF-IDF và trên embedding, tập test"></div>
-    <p class="key"><b>Nhận xét</b>Cùng LinearSVC, embedding tăng macro-F1 test từ 0.7388 lên 0.8011 với <code>sentiment</code> (+6.2 điểm), còn với <code>topic</code> gần như không đổi (0.7516 và 0.7522), giống kết quả trên val.</p>
   </div>
 </section>
 
@@ -454,20 +452,37 @@
     <div class="fig"><img src="figures/fig08_top_ngrams.png" alt="N-gram mạnh nhất theo lớp cảm xúc của LinearSVC trên TF-IDF"></div>
     <ul class="points sm">
       <li>Embedding không đọc được theo từ, nên phân tích LinearSVC trên TF-IDF: <code>positive</code> dựa vào <em>nhiệt_tình</em>, <em>tốt</em>; <code>negative</code> dựa vào <em>chưa</em>, <em>cần</em>, <em>nên</em>.</li>
-      <li>Xóa 60 n-gram mạnh nhất khỏi vector test: macro-F1 giảm từ 0.7388 xuống 0.6544; xóa 60 n-gram ngẫu nhiên: 0.7373.</li>
+      <li><code>neutral</code> dựa vào <em>rất ít</em>, <em>nhưng hơi</em>: sắc thái chê nhẹ, lớp này không có từ vựng riêng.</li>
+      <li>Phàn nàn về cơ sở vật chất (n-gram đẩy về <code>negative</code>, chủ yếu ở câu <code>facility</code>): <em>máy_chiếu</em>, <em>phòng</em>, <em>trang thiết_bị</em>, <em>wifi</em>.</li>
     </ul>
-    <p class="key"><b>Nhận xét</b>Các n-gram mạnh nhất thật sự quyết định dự đoán. <em>cần</em>, <em>nên</em> mạnh vì lời đề nghị được gán <code>negative</code>.</p>
+    <p class="key"><b>Nhận xét</b><em>cần</em>, <em>nên</em> mạnh vì lời đề nghị được gán <code>negative</code>.</p>
   </div>
 </section>
 
 <section class="slide">
   <p class="kicker">07 | Đánh giá và phân tích lỗi</p>
-  <h2>Tỉ lệ đoán sai theo nhóm câu</h2>
+  <h2>Tỉ lệ đoán sai theo độ dài câu và chủ đề</h2>
   <div class="body">
-    <div class="fig"><img src="figures/fig09_error_analysis.png" alt="Tỉ lệ đoán sai theo độ dài, loại từ và chủ đề"></div>
+    <div class="row">
+      <div class="fig w55"><img src="figures/fig09_error_by_length.png" alt="Tỉ lệ đoán sai theo độ dài câu"></div>
+      <div class="fig"><img src="figures/fig11_error_by_topic.png" alt="Tỉ lệ đoán sai theo chủ đề"></div>
+    </div>
     <ul class="points sm">
-      <li>Mô hình cảm xúc sai 263 trên 3 166 câu test (8.3%); 61.2% số lỗi dính đến <code>neutral</code> dù lớp này chỉ có 167 câu.</li>
-      <li>Câu có từ đối lập (<em>nhưng</em>, <em>tuy</em>) sai 18.4%, gấp 2.4 lần câu không có (7.8%); câu 1-5 từ sai 10.6%; chủ đề <code>others</code> sai 30.2%.</li>
+      <li>Mô hình cảm xúc sai 263 trên 3 166 câu test (8.3%). Kiểu sai nhiều nhất: <code>positive</code> thành <code>negative</code> (66 câu, 25.1% số lỗi); 61.6% số lỗi dính đến <code>neutral</code> dù lớp này chỉ có 167 câu.</li>
+      <li>Câu 1-5 từ sai nhiều nhất (10.6%), câu trên 30 từ ít nhất (6.1%); chủ đề <code>others</code> sai 30.2%.</li>
+    </ul>
+    <p class="key"><b>Nhận xét</b>Ma trận nhầm lẫn là tỉ lệ trong từng lớp, còn đây là số câu: <code>positive</code> có 1 590 câu nên chỉ 4% sai đã là 66 câu.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">07 | Đánh giá và phân tích lỗi</p>
+  <h2>Tỉ lệ đoán sai theo loại từ trong câu</h2>
+  <div class="body">
+    <div class="fig"><img src="figures/fig10_error_by_word.png" alt="Tỉ lệ đoán sai theo loại từ trong câu"></div>
+    <ul class="points sm">
+      <li>Câu có từ đối lập (<em>nhưng</em>, <em>tuy</em>) sai 18.4%, gấp 2.4 lần câu không có (7.8%).</li>
+      <li>Từ góp ý: 6.1% so với 8.8% (lời góp ý luôn được gán <code>negative</code>); từ phủ định: 7.9% so với 8.4%.</li>
     </ul>
     <p class="key"><b>Nhận xét</b>Nguồn lỗi chính là câu vừa khen vừa chê: giới hạn của việc gán một nhãn cho cả câu, không chỉ của mô hình.</p>
   </div>
@@ -507,7 +522,7 @@
       <div class="col">
         <div class="card"><h3>Kết quả</h3>
           <ul class="points sm">
-            <li>Embedding tiếng Việt + LinearSVC: macro-F1 0.8011 với cảm xúc và 0.7522 với chủ đề trên test.</li>
+            <li>Embedding tiếng Việt + LinearSVC: macro-F1 0.8007 với cảm xúc và 0.7522 với chủ đề trên test.</li>
             <li>Cao hơn baseline Naive Bayes (0.5955 và 0.5440) và cao hơn bài báo gốc ở mọi lớp.</li>
             <li>Embedding giúp rõ với cảm xúc (+6.2 điểm), gần như không đổi với chủ đề.</li>
           </ul>
@@ -524,7 +539,7 @@
         <div class="card"><h3>Hạn chế</h3>
           <ul class="points sm">
             <li>Mỗi câu một nhãn, nên câu vừa khen vừa chê là nguồn lỗi chính.</li>
-            <li><code>neutral</code> và <code>others</code> vẫn yếu (F1 khoảng 0.53 và 0.46).</li>
+            <li><code>neutral</code> và <code>others</code> vẫn yếu (F1 khoảng 0.52 và 0.46).</li>
             <li>Lời đề nghị được tính là <code>negative</code>, nên lớp này lẫn cả phàn nàn và góp ý.</li>
             <li>Bộ phân lớp dùng tham số mặc định; embedding chỉ dùng làm hàm trích đặc trưng.</li>
             <li>Dữ liệu từ một trường và đã chuẩn hóa; phản hồi kiểu mạng xã hội có thể cho kết quả thấp hơn.</li>

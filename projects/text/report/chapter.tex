@@ -15,8 +15,8 @@ gian. Bài tập này xây dựng mô hình tự động gán cho mỗi câu ph�
 Đây là bài toán phân tích cảm xúc, một dạng phân loại văn bản có giám sát. Vì mô hình phân loại chỉ làm việc với số,
 mỗi câu được biểu diễn thành một vector. Quy trình gồm các bước: kiểm tra chất lượng và phân tích khám phá dữ liệu; tiền
 xử lý văn bản (làm sạch, đổi viết tắt, tách từ tiếng Việt); so sánh ba bộ phân lớp của scikit-learn trên đặc trưng
-TF-IDF; thay TF-IDF bằng embedding câu tiếng Việt cho bộ phân lớp tốt nhất; đánh giá một lần trên tập test và phân tích
-lỗi. Notebook chạy được trên Google Colab với \textit{Runtime > Run all}.
+TF-IDF; huấn luyện lại Logistic Regression và LinearSVC trên embedding câu tiếng Việt để so sánh với TF-IDF; đánh giá
+một lần trên tập test và phân tích lỗi. Notebook chạy được trên Google Colab với \textit{Runtime > Run all}.
 
 \section{Bộ dữ liệu}
 
@@ -124,8 +124,10 @@ học từ dữ liệu (từ vựng TF-IDF, bộ mã hóa nhãn) chỉ được 
         viên} thành \texttt{giảng\_viên}); tìm được 49 749 từ nhiều âm tiết. Văn bản đã tách từ dùng cho TF-IDF, văn bản
         chưa tách từ dùng cho mô hình embedding.
   \item Mã hóa nhãn bằng \texttt{LabelEncoder}.
-  \item Biểu diễn TF-IDF: unigram và bigram, bỏ n-gram chỉ gặp một lần, chuẩn hóa L2 để câu dài và câu ngắn có cùng thang
-        đo. Từ vựng có 13 025 đặc trưng.
+  \item Biểu diễn TF-IDF (\texttt{TfidfVectorizer}, fit trên train): unigram và bigram, bỏ n-gram xuất hiện ở ít hơn 2
+        câu, lấy log tần suất từ để một từ lặp nhiều lần không lấn át cả câu, và chuẩn hóa L2 để câu dài và câu ngắn có
+        cùng thang đo. Tham số tương ứng: \texttt{ngram\_range=(1, 2)}, \texttt{min\_df=2}, \texttt{sublinear\_tf=True},
+        \texttt{norm="l2"}. Từ vựng có 13 025 đặc trưng; kết quả là ma trận thưa vì mỗi câu chỉ chứa vài n-gram.
 \end{enumerate}
 
 \section{Xây dựng mô hình}
@@ -134,38 +136,52 @@ Mô hình được huấn luyện trên train và chọn theo macro-F1 trên val
 scikit-learn được so sánh với tham số mặc định: Naive Bayes (\texttt{MultinomialNB}), Logistic Regression và LinearSVC.
 Bài báo gốc cũng dùng Logistic Regression làm baseline. Vì lớp
 \texttt{neutral} rất nhỏ, Logistic Regression và LinearSVC luôn dùng \texttt{class\_weight="balanced"} để lỗi ở lớp
-nhỏ bị phạt nặng hơn.
+nhỏ bị phạt nặng hơn. Ngoài ra, mốc Majority (\texttt{DummyClassifier}) luôn đoán lớp phổ biến nhất của train
+(\texttt{positive} và \texttt{lecturer}): mốc này không học gì, đạt accuracy validation 0.509 và 0.727 nhưng macro-F1
+chỉ 0.225 và 0.211. Mô hình có ích phải vượt mốc này ở cả hai thước đo. Mỗi tổ hợp đặc trưng và bộ phân lớp được đóng
+gói thành một \texttt{Pipeline} của scikit-learn, nên TF-IDF chỉ được fit trên train.
 
 \subsection{So sánh các bộ phân lớp trên TF-IDF}
 
-\reportfig{fig05_model_comparison.png}{Macro-F1 validation của ba bộ phân lớp trên cùng đặc trưng TF-IDF. LinearSVC tốt
-nhất ở cả hai nhãn (0.773 với \texttt{sentiment}, 0.748 với \texttt{topic}).}{fig:text-models}
+\reportfig{fig05_model_comparison.png}{Accuracy và macro-F1 validation của các bộ phân lớp trên cùng đặc trưng TF-IDF.
+LinearSVC tốt nhất ở cả hai nhãn (0.773 với \texttt{sentiment}, 0.748 với \texttt{topic}).}{fig:text-models}
 
-LinearSVC đạt macro-F1 validation cao nhất ở cả hai nhãn, Logistic Regression kém khoảng 2 điểm, còn Naive Bayes thấp
-hơn hẳn (0.605 và 0.480) dù accuracy vẫn cao (0.886 với \texttt{sentiment}): mô hình này làm tốt ở lớp lớn nhưng kém ở các
+LinearSVC đạt macro-F1 validation cao nhất ở cả hai nhãn, Logistic Regression kém khoảng 2 điểm (0.753 và 0.727), còn
+Naive Bayes thấp hơn hẳn (0.605 và 0.480) dù accuracy vẫn cao (0.886 với \texttt{sentiment}): mô hình này làm tốt ở lớp lớn nhưng kém ở các
 lớp nhỏ như \texttt{neutral} và \texttt{others}. Đây là ví dụ cho thấy vì sao phải chọn mô hình theo macro-F1.
 
-\subsection{Embedding tiếng Việt có giúp bộ phân lớp tốt nhất không?}
+\subsection{Embedding tiếng Việt có tốt hơn TF-IDF không?}
 
-Giữ LinearSVC, nhóm thay TF-IDF bằng embedding câu của \url{AITeamVN/Vietnamese_Embedding} \cite{text-emb}, mô hình embedding câu
+Nhóm thay TF-IDF bằng embedding câu của \url{AITeamVN/Vietnamese_Embedding} \cite{text-emb}, mô hình embedding câu
 tiếng Việt được fine-tune từ BGE-M3 (vector 1024 chiều, giấy phép Apache 2.0). Mô hình được dùng như một hàm trích đặc
-trưng có sẵn, không fine-tune thêm.
+trưng có sẵn, không fine-tune thêm, và nhận câu đã làm sạch nhưng chưa tách từ. Logistic Regression và LinearSVC được
+huấn luyện lại trên embedding. Hai mô hình còn lại không được dùng: Majority không nhìn vào đặc trưng nên kết quả không
+đổi, còn \texttt{MultinomialNB} chỉ nhận giá trị không âm (số đếm, TF-IDF) trong khi embedding có giá trị âm.
 
 \begin{table}[H]\centering
-\caption{LinearSVC trên TF-IDF và trên embedding tiếng Việt (macro-F1 validation).}\label{tab:text-emb-val}
-\begin{tabular}{lrr}
+\caption{Macro-F1 validation trên TF-IDF và trên embedding tiếng Việt.}\label{tab:text-emb-val}
+\begin{tabular}{llrr}
 \toprule
-Nhãn & TF-IDF & Embedding \\
+Nhãn & Bộ phân lớp & TF-IDF & Embedding \\
 \midrule
-\texttt{sentiment} & 0.7729 & \textbf{0.8244} \\
-\texttt{topic} & 0.7484 & \textbf{0.7496} \\
+\texttt{sentiment} & Logistic Regression & 0.7525 & 0.7728 \\
+ & LinearSVC & 0.7729 & \textbf{0.8244} \\
+\midrule
+\texttt{topic} & Logistic Regression & 0.7271 & 0.7049 \\
+ & LinearSVC & 0.7484 & \textbf{0.7503} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Với \texttt{sentiment}, embedding tốt hơn rõ rệt (+5.2 điểm); với \texttt{topic}, hai cách gần như bằng nhau. Có thể vì
-cảm xúc phụ thuộc vào nghĩa của cả câu, còn chủ đề thường lộ ra qua vài từ khóa mà TF-IDF đã bắt được. Theo cách chọn
-mô hình, \textbf{embedding tiếng Việt + LinearSVC} là mô hình cuối cùng cho cả hai nhãn.
+\reportfig{fig05b_tfidf_vs_embedding_val.png}{Macro-F1 validation của cùng bộ phân lớp trên TF-IDF và trên embedding.
+Với \texttt{sentiment}, embedding tăng 5.1 điểm với LinearSVC và 2.0 điểm với Logistic Regression; với \texttt{topic},
+LinearSVC gần như không đổi (+0.2 điểm) còn Logistic Regression giảm 2.2 điểm.}{fig:text-emb}
+
+Với \texttt{sentiment}, embedding tốt hơn TF-IDF ở cả hai bộ phân lớp; với \texttt{topic}, embedding không giúp. Có thể
+vì cảm xúc phụ thuộc vào nghĩa của cả câu, còn chủ đề thường lộ ra qua vài từ khóa (\textit{giảng viên},
+\textit{phòng}, \textit{máy chiếu}) mà TF-IDF đã bắt được. Với cả hai loại đặc trưng, LinearSVC đều tốt hơn Logistic
+Regression. Theo cách chọn mô hình, \textbf{embedding tiếng Việt + LinearSVC} là mô hình cuối cùng cho cả hai nhãn,
+dù với \texttt{topic} mức chênh so với TF-IDF rất nhỏ.
 
 \section{Đánh giá trên tập test}
 
@@ -175,26 +191,35 @@ mô hình, \textbf{embedding tiếng Việt + LinearSVC} là mô hình cuối c�
 \toprule
 Nhãn & Mô hình & Accuracy & Macro-F1 & Weighted-F1 \\
 \midrule
-\texttt{sentiment} & Naive Bayes, TF-IDF & 0.8699 & 0.5955 & 0.8466 \\
+\texttt{sentiment} & Majority & 0.5022 & 0.2229 & 0.3358 \\
+ & Naive Bayes, TF-IDF & 0.8699 & 0.5955 & 0.8466 \\
  & Logistic Regression, TF-IDF & 0.8692 & 0.7201 & 0.8748 \\
  & LinearSVC, TF-IDF & 0.8961 & 0.7388 & 0.8917 \\
- & \textbf{LinearSVC, embedding} & \textbf{0.9169} & \textbf{0.8011} & \textbf{0.9172} \\
+ & Logistic Regression, embedding & 0.8793 & 0.7643 & 0.8944 \\
+ & \textbf{LinearSVC, embedding} & \textbf{0.9169} & \textbf{0.8007} & \textbf{0.9173} \\
 \midrule
-\texttt{topic} & Naive Bayes, TF-IDF & 0.8184 & 0.5440 & 0.7809 \\
+\texttt{topic} & Majority & 0.7233 & 0.2099 & 0.6072 \\
+ & Naive Bayes, TF-IDF & 0.8184 & 0.5440 & 0.7809 \\
  & Logistic Regression, TF-IDF & 0.8143 & 0.7283 & 0.8282 \\
  & LinearSVC, TF-IDF & 0.8547 & 0.7516 & 0.8562 \\
+ & Logistic Regression, embedding & 0.7896 & 0.7119 & 0.8129 \\
  & \textbf{LinearSVC, embedding} & \textbf{0.8500} & \textbf{0.7522} & \textbf{0.8574} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Thứ tự các mô hình trên test giống trên validation ở cả hai nhãn. Weighted-F1 của mô hình cuối cùng (0.917 và 0.857) cao
-hơn mô hình Logistic Regression của bài báo gốc (khoảng 0.88 và 0.84). Với \texttt{topic}, embedding và TF-IDF gần như bằng
-nhau.
+Mô hình cuối cùng cũng là mô hình tốt nhất trên test ở cả hai nhãn, nên lựa chọn trên validation giữ nguyên trên test.
+Thứ tự các mô hình còn lại giống validation, trừ một chỗ ở \texttt{sentiment}: Logistic Regression trên embedding đứng
+sau LinearSVC trên TF-IDF ở validation (0.7728 so với 0.7729) nhưng đứng trước trên test (0.7643 so với 0.7388).
+Cùng LinearSVC, embedding tăng macro-F1 test 6.2 điểm với \texttt{sentiment} (0.7388 lên 0.8007), còn với
+\texttt{topic} gần như bằng TF-IDF (0.7522 so với 0.7516) và accuracy còn thấp hơn một chút (0.8500 so với 0.8547).
+Weighted-F1 của mô hình cuối cùng (0.917 và 0.857) cao hơn mô hình Logistic Regression của bài báo gốc (khoảng 0.88 và
+0.84).
 
-\reportfig{fig06_confusion_matrices.png}{Ma trận nhầm lẫn của mô hình cuối cùng (chuẩn hóa theo hàng). Recall đạt 95.0\%
-với \texttt{negative} và 92.8\% với \texttt{positive} nhưng chỉ 53.3\% với \texttt{neutral}; với chủ đề, \texttt{others}
-chỉ đạt 56.0\%.}{fig:text-cm}
+\reportfig{fig06_confusion_matrices.png}{Ma trận nhầm lẫn của mô hình cuối cùng (chuẩn hóa theo hàng, nên đường chéo là
+recall). Recall đạt 95.0\% với \texttt{negative} và 92.8\% với \texttt{positive} nhưng chỉ 53.3\% với
+\texttt{neutral}: 28.7\% câu \texttt{neutral} bị đoán là \texttt{positive} và 18.0\% là \texttt{negative}. Với chủ đề,
+\texttt{others} chỉ đạt 56.0\%.}{fig:text-cm}
 
 \begin{table}[H]\centering
 \caption{F1 từng lớp so với mô hình Logistic Regression của bài báo gốc trên cùng tập test.}\label{tab:text-perclass}
@@ -202,8 +227,8 @@ chỉ đạt 56.0\%.}{fig:text-cm}
 \toprule
 Nhãn & Lớp & Nhóm & Bài báo & Chênh lệch \\
 \midrule
-\texttt{sentiment} & \texttt{negative} & 0.9409 & 0.9052 & +0.036 \\
- & \texttt{neutral} & 0.5251 & 0.3399 & +0.185 \\
+\texttt{sentiment} & \texttt{negative} & 0.9413 & 0.9052 & +0.036 \\
+ & \texttt{neutral} & 0.5235 & 0.3399 & +0.184 \\
  & \texttt{positive} & 0.9374 & 0.9132 & +0.024 \\
 \midrule
 \texttt{topic} & \texttt{facility} & 0.9060 & 0.8873 & +0.019 \\
@@ -215,43 +240,47 @@ Nhãn & Lớp & Nhóm & Bài báo & Chênh lệch \\
 \end{table}
 
 Mô hình cuối cùng có F1 cao hơn bài báo ở cả 7 lớp, tăng nhiều nhất ở các lớp nhỏ và khó (\texttt{neutral},
-\texttt{others}, \texttt{program}). Tuy vậy \texttt{neutral} (0.53) và \texttt{others} (0.46) vẫn là hai lớp yếu nhất.
-
-\subsection{TF-IDF hay embedding tiếng Việt?}
-
-\reportfig{fig07_tfidf_vs_embedding.png}{Cùng bộ phân lớp LinearSVC, embedding tiếng Việt tăng macro-F1 test từ 0.7388
-lên 0.8011 với \texttt{sentiment} (+6.2 điểm), còn với \texttt{topic} gần như không đổi (0.7516 và
-0.7522).}{fig:text-emb}
+\texttt{others}, \texttt{program}). Tuy vậy \texttt{neutral} (0.52) và \texttt{others} (0.46) vẫn là hai lớp yếu nhất.
 
 \subsection{Mô hình dựa vào những từ nào?}
 
 Mô hình cuối cùng dùng embedding 1024 chiều, các chiều này không ứng với từ nào nên không đọc được mô hình dựa vào từ gì.
 Vì vậy nhóm phân tích mô hình TF-IDF tốt nhất (LinearSVC trên TF-IDF), mô hình có một trọng số cho mỗi cặp (lớp,
-n-gram). Để kiểm chứng các n-gram mạnh nhất có thật sự quyết định dự đoán, nhóm xóa chúng khỏi vector test và so với
-việc xóa cùng số lượng n-gram ngẫu nhiên.
+n-gram): trọng số dương càng lớn thì n-gram càng đẩy câu về lớp đó.
 
 \reportfig{fig08_top_ngrams.png}{N-gram mạnh nhất theo lớp cảm xúc của LinearSVC trên TF-IDF. \texttt{positive} dựa vào
-\textit{nhiệt\_tình}, \textit{tốt}; \texttt{negative} dựa vào \textit{chưa}, \textit{cần}, \textit{nên}. Xóa 60 n-gram
-mạnh nhất làm macro-F1 giảm từ 0.7388 xuống 0.6544, trong khi xóa 60 n-gram ngẫu nhiên chỉ còn 0.7373.}{fig:text-words}
+\textit{nhiệt\_tình} (+3.83), \textit{tốt} (+3.10); \texttt{negative} dựa vào \textit{chưa} (+4.59), \textit{cần}
+(+4.59), \textit{nên} (+4.37); \texttt{neutral} dựa vào \textit{rất ít} (+3.08), \textit{nhưng hơi}
+(+2.51).}{fig:text-words}
 
 Các động từ góp ý \textit{cần}, \textit{nên} là tín hiệu \texttt{negative} mạnh vì theo quy tắc gán nhãn, đề nghị cải
 thiện được tính là tiêu cực. Các n-gram mạnh nhất của \texttt{neutral} (\textit{rất ít}, \textit{nhưng hơi}) mang sắc
-thái chê nhẹ hoặc lưng chừng, cho thấy lớp này không có từ vựng riêng rõ ràng. Với chủ đề cơ sở vật chất, các từ đẩy
-câu về tiêu cực mạnh nhất là \textit{máy\_chiếu}, \textit{phòng}, \textit{trang thiết\_bị}, \textit{wifi}.
+thái chê nhẹ hoặc lưng chừng, cho thấy lớp này không có từ vựng riêng rõ ràng. Để biết sinh viên phàn nàn gì về cơ sở
+vật chất, nhóm lấy các n-gram đẩy câu về \texttt{negative} mạnh nhất trong số n-gram có ít nhất 50\% số câu chứa nó
+(trong train, tối thiểu 3 câu) thuộc chủ đề \texttt{facility}: đứng đầu là \textit{máy\_chiếu}, \textit{phòng},
+\textit{trang thiết\_bị}, \textit{wifi}, \textit{máy}.
 
 \subsection{Mô hình sai ở đâu?}
 
 Mô hình cảm xúc cuối cùng đoán sai 263 trên 3 166 câu test (8.3\%). Kiểu sai nhiều nhất là câu \texttt{positive} bị
-đoán thành \texttt{negative} (25.5\% số lỗi), và 61.2\% số lỗi có dính đến lớp \texttt{neutral} dù lớp này chỉ có 167
-câu.
+đoán thành \texttt{negative} (66 câu, 25.1\% số lỗi), và 61.6\% số lỗi có dính đến lớp \texttt{neutral} dù lớp này chỉ
+có 167 câu. Hai kết quả này không mâu thuẫn với ma trận nhầm lẫn: ma trận chuẩn hóa theo hàng cho tỉ lệ trong từng lớp,
+còn ở đây là số câu. \texttt{positive} có 1 590 câu nên chỉ 4\% bị đoán sai thành \texttt{negative} đã là 66 câu, còn
+\texttt{neutral} sai gần một nửa nhưng chỉ có 167 câu.
 
-\reportfig{fig09_error_analysis.png}{Tỉ lệ đoán sai theo độ dài câu, theo loại từ trong câu và theo chủ đề. Câu có từ đối
-lập (\textit{nhưng}, \textit{tuy}, ...) sai 18.4\%, gấp 2.4 lần câu không có (7.8\%); câu 1-5 từ sai nhiều nhất (10.6\%);
-câu thuộc chủ đề \texttt{others} sai 30.2\%.}{fig:text-errors}
+\reportfig{fig09_error_by_length.png}{Tỉ lệ đoán sai theo độ dài câu: 1-5 từ 10.6\%, 6-10 từ 7.5\%, 11-20 từ 8.4\%,
+21-30 từ 8.0\%, trên 30 từ 6.1\%. Câu ngắn có ít từ để mô hình dựa vào.}{fig:text-err-length}
 
-Từ phủ định gần như không ảnh hưởng đến tỉ lệ sai (7.9\% so với 8.4\%), còn câu có từ góp ý lại ít sai hơn (6.1\% so với
-8.8\%) vì dữ liệu luôn gán lời góp ý là \texttt{negative}. Nguồn lỗi chính là câu vừa khen vừa chê, một giới hạn của việc
-gán một nhãn cho cả câu chứ không chỉ của mô hình.
+\reportfig{fig10_error_by_word.png}{Tỉ lệ đoán sai theo loại từ trong câu. Câu có từ đối lập (\textit{nhưng},
+\textit{tuy}, ...) sai 18.4\%, gấp 2.4 lần câu không có (7.8\%); câu có từ góp ý sai 6.1\% so với 8.8\%; câu có từ phủ
+định sai 7.9\% so với 8.4\%.}{fig:text-err-word}
+
+\reportfig{fig11_error_by_topic.png}{Tỉ lệ đoán sai theo chủ đề: câu thuộc \texttt{others} sai 30.2\%, so với 8.3\% trên
+toàn tập test.}{fig:text-err-topic}
+
+Từ phủ định gần như không ảnh hưởng đến tỉ lệ sai, còn câu có từ góp ý lại ít sai hơn vì dữ liệu luôn gán lời góp ý là
+\texttt{negative} nên mô hình học được quy luật này. Câu \texttt{others} sai nhiều vì đây là các câu không rõ chủ đề.
+Nguồn lỗi chính là câu vừa khen vừa chê, một giới hạn của việc gán một nhãn cho cả câu chứ không chỉ của mô hình.
 
 \section{Dự đoán phản hồi mới}
 
@@ -264,15 +293,16 @@ mệnh đề được xếp đúng là (\texttt{positive}, \texttt{lecturer}) v�
 
 \section{Kết luận}
 
-Mô hình cuối cùng, embedding tiếng Việt kết hợp LinearSVC, đạt macro-F1 0.8011 với cảm xúc và 0.7522 với chủ đề trên tập
-test, cao hơn baseline Naive Bayes (0.5955 và 0.5440) và cao hơn mô hình Logistic Regression của bài báo gốc ở mọi lớp.
+Mô hình cuối cùng, embedding tiếng Việt kết hợp LinearSVC, đạt macro-F1 0.8007 với cảm xúc và 0.7522 với chủ đề trên tập
+test, cao hơn mốc Majority (0.2229 và 0.2099), baseline Naive Bayes (0.5955 và 0.5440) và cao hơn mô hình Logistic
+Regression của bài báo gốc ở mọi lớp.
 Embedding tiếng Việt giúp ích rõ với nhãn cảm xúc (+6.2 điểm so với TF-IDF) nhưng gần như không thay đổi kết quả với nhãn
 chủ đề.
 
 \subsection*{Hạn chế}
 \begin{itemize}
   \item Mỗi câu chỉ có một nhãn, nên câu vừa khen vừa chê không được biểu diễn đúng và là nguồn lỗi chính.
-  \item Lớp \texttt{neutral} và \texttt{others} vẫn yếu (F1 khoảng 0.53 và 0.46): hai lớp nhỏ, không có từ vựng riêng và
+  \item Lớp \texttt{neutral} và \texttt{others} vẫn yếu (F1 khoảng 0.52 và 0.46): hai lớp nhỏ, không có từ vựng riêng và
         có một số nhãn mơ hồ.
   \item Theo quy tắc gán nhãn, lời đề nghị được tính là \texttt{negative}, nên lớp này lẫn cả phàn nàn và góp ý.
   \item Các bộ phân lớp dùng tham số mặc định, chưa được tinh chỉnh; embedding chỉ được dùng làm hàm trích đặc trưng.

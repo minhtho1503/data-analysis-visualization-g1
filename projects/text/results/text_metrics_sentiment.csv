@@ -1,0 +1,7 @@
+task,features,model,final,val_macro_f1,test_acc,test_macro_f1,test_weighted_f1
+sentiment,TF-IDF,Majority,False,0.2247,0.5022,0.2229,0.3358
+sentiment,TF-IDF,Naive Bayes,False,0.6046,0.8699,0.5955,0.8466
+sentiment,TF-IDF,Logistic Regression,False,0.7525,0.8692,0.7201,0.8748
+sentiment,TF-IDF,LinearSVC,False,0.7729,0.8961,0.7388,0.8917
+sentiment,Embedding,Logistic Regression,False,0.7728,0.8793,0.7643,0.8944
+sentiment,Embedding,LinearSVC,True,0.8244,0.9169,0.8007,0.9173
