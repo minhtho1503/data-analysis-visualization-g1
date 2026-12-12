@@ -130,13 +130,13 @@ Kết luận: việc thiếu phụ thuộc vào người bán và cách họ đi
 vào giá. Vì vậy có thể điền ô thiếu dựa trên các cột khác mà không làm lệch mô hình. Cột nào điền được và điền bằng gì
 được kiểm tra ở Mục~\ref{sec:tab-impute}.
 
-\subsection{Giá không hợp lệ và tin trùng}
+\subsection{Giá không hợp lệ và tin trùng lặp}
 
 Cờ \texttt{is\_price\_not\_valid} của Chợ Tốt không đánh dấu tin nào. 27 tin có giá dưới 20 triệu, phần lớn không phải
 tin bán xe: dịch vụ kiểm tra xe, rút hồ sơ, tin tìm mua, hoặc giá gõ thiếu số (một chiếc Mazda CX-5 2015 rao 380~000
 đồng, tiêu đề ghi 380 triệu); các tin này bị bỏ. 3 tin trên 10 tỷ đều là Bentley có thật. Những lỗi khó
 thấy hơn, như tin rao số tiền trả trước, chỉ lộ ra khi so với xe cùng loại (Mục~\ref{sec:tab-eda}). Salon cũng hay đăng
-lại cùng một chiếc xe: 179 tin trùng được bỏ trước khi chia tập, để không có cùng một chiếc xe nằm ở cả train và test.
+lại cùng một chiếc xe: 179 tin trùng lặp được bỏ trước khi chia tập, để không có cùng một chiếc xe nằm ở cả train và test.
 
 \subsection{Phạm vi bài toán và chia tập}\label{sec:tab-scope}
 
@@ -248,8 +248,8 @@ vay / trả góp.
 
 Mỗi cột được xử lý theo nguyên nhân thiếu của nó. Kiểu dáng, số ghế và xuất xứ gần như được quyết định bởi dòng xe, nên
 nhóm viết một transformer của scikit-learn, \texttt{GroupModeImputer}: \texttt{fit} học trên train bảng ``dòng xe $\to$
-giá trị phổ biến nhất'', \texttt{transform} điền ô thiếu bằng giá trị của cùng dòng xe, nếu không có thì của cùng hãng,
-rồi của toàn bộ train; kèm một cột cờ ``bị thiếu''. Số km và các cột người bán được điền bằng median của train, kèm cột
+giá trị phổ biến nhất'', \texttt{transform} điền ô thiếu bằng giá trị của cùng dòng xe (cả 85 dòng xe đều có giá trị cho
+ba cột này trong train), kèm một cột cờ ``bị thiếu''. Số km và các cột người bán được điền bằng median của train, kèm cột
 cờ.
 
 Cách điền được kiểm tra trực tiếp: trên train, giấu ngẫu nhiên 20\% số ô đang có giá trị của một cột, điền lại bằng hai
@@ -342,11 +342,12 @@ tính (0.907 so với 0.924), gradient boosting vẫn ngang random forest (0.946
 \subsection{Cách điền giá trị thiếu ảnh hưởng tới mô hình ra sao?}
 
 Random forest được huấn luyện theo ba cách xử lý \texttt{body\_type}, \texttt{seats}, \texttt{origin}: bỏ khỏi train mọi
-tin có ô thiếu; điền đơn giản (median cho số ghế, nhóm \texttt{không rõ} cho hai cột còn lại); điền theo dòng xe
+tin có ô thiếu; điền đơn giản (median cho số ghế, nhóm \texttt{không rõ} cho hai cột còn lại); điền theo dòng xe. Cách
+thứ tư giữ cách điền theo dòng xe nhưng bỏ các cột cờ ``bị thiếu'', để xem cột cờ có giúp mô hình không
 (Bảng~\ref{tab:tab-impeffect}).
 
 \begin{table}[H]\centering
-\caption{Ba cách xử lý giá trị thiếu (random forest, chấm trên validation).}\label{tab:tab-impeffect}
+\caption{Các cách xử lý giá trị thiếu (random forest, chấm trên validation).}\label{tab:tab-impeffect}
 \small
 \begin{tabular}{lrrrrr}
 \toprule
@@ -357,14 +358,17 @@ Cách & Tin train & R² & Sai số \% & R² & Sai số \% \\
 Bỏ tin có ô thiếu & 2~784 & 0.928 & 7.0\% & 0.930 & 7.6\% \\
 Điền đơn giản & 5~677 & 0.942 & 5.7\% & 0.944 & 6.0\% \\
 \textbf{Điền theo dòng xe} & \textbf{5~677} & \textbf{0.943} & \textbf{5.8\%} & \textbf{0.945} & \textbf{6.2\%} \\
+Điền theo dòng xe, bỏ cột cờ & 5~677 & 0.944 & 5.7\% & 0.946 & 5.9\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Hai cách điền cho sai số gần như nhau vì dòng xe đã có sẵn trong mô hình qua \texttt{brand\_model}: thông tin mà cách
-điền theo dòng xe thêm vào, mô hình tự học được từ chính cột dòng xe. Điều ảnh hưởng tới mô hình là không bỏ tin: bỏ
+điền theo dòng xe thêm vào, mô hình tự học được từ chính cột dòng xe. Bỏ cột cờ cũng không làm mô hình kém đi (R² 0.944
+so với 0.943), vì việc người bán bỏ trống không liên quan tới giá một khi đã biết dòng xe. Điều ảnh hưởng tới mô hình là không bỏ tin: bỏ
 tin có ô thiếu chỉ còn 2~784 trên 5~677 tin train và tăng sai số. Nhóm giữ cách điền theo dòng xe: đúng hơn khi kiểm
-tra từng ô, giá trị điền vào có nghĩa khi đọc lại dữ liệu, và không làm mô hình kém đi.
+tra từng ô, giá trị điền vào có nghĩa khi đọc lại dữ liệu, và không làm mô hình kém đi. Cột cờ được giữ để đánh dấu ô nào
+là ô được điền, nhưng nó không phải lý do mô hình dự đoán tốt.
 
 \section{Đánh giá trên tập test}
 
@@ -483,8 +487,8 @@ xe. Ba câu hỏi ở đầu chương được trả lời như sau:
         người bán bỏ trống (\texttt{origin} 39\%, các cột giấy tờ 44--50\%, \texttt{body\_type} 25\%) và ba cột thống kê
         người bán trống khi người bán chưa có lượt bán hoặc đánh giá; việc bỏ trống phụ thuộc vào người bán, không liên quan tới giá. Kiểu dáng,
         số ghế, xuất xứ được điền theo dòng xe, đúng 91\%, 91\% và 67\% so với 41\%, 53\% và 53\% khi điền một giá trị
-        chung; màu và giấy tờ để nhóm \texttt{không rõ}. Với mô hình, hai cách điền cho sai số gần như nhau; bỏ tin
-        thiếu khỏi train thì sai số tăng.
+        chung; màu và giấy tờ để nhóm \texttt{không rõ}. Với mô hình, hai cách điền cho sai số gần như nhau, cột cờ
+        ``bị thiếu'' cũng không giúp thêm; bỏ tin thiếu khỏi train thì sai số tăng.
   \item \textbf{Mất giá mỗi năm:} trung bình 8.8\% mỗi năm khi so trong cùng dòng xe; Mazda giữ giá tốt nhất (6.3\%),
         Mercedes Benz mất nhanh nhất (13.6\%), Toyota ở giữa (8.2\%).
   \item \textbf{Số km, thành phố, xuất xứ:} chỉ vài phần trăm khi đã biết dòng xe và đời xe: xe chạy dưới 5~000 km/năm

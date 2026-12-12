@@ -34,7 +34,7 @@
     <ol class="toc">
       <li><div><h3>Bài toán và hướng tiếp cận</h3><p>Bài toán và ba câu hỏi</p></div></li>
       <li><div><h3>Bộ dữ liệu</h3><p>Nguồn, cách thu thập, các nhóm cột</p></div></li>
-      <li><div><h3>Kiểm tra chất lượng dữ liệu</h3><p>Ba kiểu thiếu, giá sai, tin bị trùng, phạm vi</p></div></li>
+      <li><div><h3>Kiểm tra chất lượng dữ liệu</h3><p>Ba kiểu thiếu, giá sai, tin trùng lặp, phạm vi</p></div></li>
       <li><div><h3>Khám phá dữ liệu</h3><p>Phân phối giá, dòng xe, đời xe, số km, nơi bán</p></div></li>
       <li><div><h3>Tiền xử lý</h3><p>Bỏ giá vô lý (trước / sau), điền giá trị thiếu, mã hóa</p></div></li>
       <li><div><h3>Xây dựng mô hình</h3><p>Baseline, năm mô hình, tham số, cách điền</p></div></li>
@@ -159,14 +159,14 @@
 
 <section class="slide">
   <p class="kicker">03 | Kiểm tra chất lượng dữ liệu</p>
-  <h2>Thiếu ẩn, giá sai và tin bị trùng</h2>
+  <h2>Thiếu ẩn, giá sai và tin trùng lặp</h2>
   <div class="body">
     <table class="sm">
       <thead><tr><th>Vấn đề</th><th>Kết quả kiểm tra</th><th>Cách xử lý</th></tr></thead>
       <tbody>
         <tr><td>Thiếu ẩn</td><td>490 tin số ghế <code>Khác</code>; 595 tin dưới 1 000 km dù xe từ 2 năm tuổi (116 tin đúng 0 km); 55 tin trên 500 000 km (888 888, 999 999)</td><td>đổi thành ô trống</td></tr>
         <tr><td>Giá rác</td><td>27 tin dưới 20 triệu: dịch vụ, tìm mua, giá gõ thiếu số (Mazda CX-5 2015 rao 380 000 đồng); cờ <code>is_price_not_valid</code> không đánh dấu tin nào</td><td>bỏ tin</td></tr>
-        <tr><td>Tin bị trùng</td><td>179 tin đăng lại cùng một chiếc xe</td><td>bỏ trước khi chia tập, giữ tin mới nhất</td></tr>
+        <tr><td>Tin trùng lặp</td><td>179 tin đăng lại cùng một chiếc xe</td><td>bỏ trước khi chia tập, giữ tin mới nhất</td></tr>
       </tbody>
     </table>
     <p class="key"><b>Nguyên tắc</b>Các luật ở đây cố định theo từng dòng, không học con số nào từ dữ liệu, nên áp dụng trước khi chia tập không gây rò rỉ.</p>
@@ -315,7 +315,7 @@
     <div class="row">
       <div class="col w45">
         <ul class="points sm">
-          <li><code>GroupModeImputer</code>: điền giá trị phổ biến nhất của cùng dòng xe (rồi của hãng, của toàn train), học chỉ trên train, kèm cột cờ "bị thiếu".</li>
+          <li><code>GroupModeImputer</code>: điền giá trị phổ biến nhất của cùng dòng xe, học chỉ trên train, kèm cột cờ "bị thiếu".</li>
           <li>Kiểm tra: giấu ngẫu nhiên 20% số ô đang có giá trị trên train, điền lại bằng hai cách, so với giá trị thật; trung bình 5 lần.</li>
           <li><code>owners</code>, <code>has_registration</code> đúng 87% và 99% chỉ vì gần như mọi ô là <code>1 chủ</code> và <code>Có</code>.</li>
         </ul>
@@ -395,13 +395,15 @@
         <tr><td>Bỏ tin có ô thiếu</td><td class="n">2 784</td><td class="n">0.928</td><td class="n">7.0%</td><td class="n">0.930</td><td class="n">7.6%</td></tr>
         <tr><td>Điền đơn giản</td><td class="n">5 677</td><td class="n">0.942</td><td class="n">5.7%</td><td class="n">0.944</td><td class="n">6.0%</td></tr>
         <tr class="best"><td>Điền theo dòng xe</td><td class="n">5 677</td><td class="n">0.943</td><td class="n">5.8%</td><td class="n">0.945</td><td class="n">6.2%</td></tr>
+        <tr><td>Điền theo dòng xe, bỏ cột cờ</td><td class="n">5 677</td><td class="n">0.944</td><td class="n">5.7%</td><td class="n">0.946</td><td class="n">5.9%</td></tr>
       </tbody>
     </table>
     <ul class="points">
       <li>Hai cách điền cho sai số gần như nhau: dòng xe đã có sẵn trong mô hình qua <code>brand_model</code>, nên mô hình tự học được thông tin mà cách điền theo dòng xe thêm vào.</li>
+      <li>Bỏ cột cờ "bị thiếu" cũng không làm mô hình kém đi (R² 0.944 so với 0.943): việc bỏ trống không liên quan tới giá một khi đã biết dòng xe.</li>
       <li>Điều ảnh hưởng tới mô hình là <strong>không bỏ tin</strong>: bỏ tin có ô thiếu chỉ còn 2 784 trên 5 677 tin train và sai số tăng.</li>
     </ul>
-    <p class="key"><b>Quyết định</b>Giữ cách điền theo dòng xe: đúng hơn khi kiểm tra từng ô, có nghĩa khi đọc lại dữ liệu, và không làm mô hình kém đi.</p>
+    <p class="key"><b>Quyết định</b>Giữ cách điền theo dòng xe: đúng hơn khi kiểm tra từng ô, có nghĩa khi đọc lại dữ liệu, và không làm mô hình kém đi. Cột cờ được giữ để đánh dấu ô được điền, không phải vì nó giúp dự đoán.</p>
   </div>
 </section>
 
