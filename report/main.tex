@@ -2,6 +2,12 @@
 \documentclass[12pt,a4paper,oneside]{report}
 \newcommand{\sharedroot}{./}
 \input{preamble}
+% Cỡ chữ 13pt, giống bản PDF riêng của bài tabular.
+\usepackage{scrextend}
+\changefontsizes[16pt]{13pt}
+% Tên chương một dòng: "1  Tên chương", giống bản PDF riêng của bài tabular.
+\titleformat{\chapter}[hang]{\normalfont\fontsize{24.9}{30}\selectfont\bfseries}{\thechapter}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
 \renewcommand{\reporttype}{BÁO CÁO TỔNG HỢP}
 \renewcommand{\reportsubtitle}{Phân tích ba loại dữ liệu}
 
