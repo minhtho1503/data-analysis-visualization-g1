@@ -5,11 +5,39 @@
 \renewcommand{\reporttype}{BÁO CÁO BÀI TẬP LỚN}
 \renewcommand{\reportsubtitle}{Phân tích dữ liệu dạng bảng}
 \renewcommand{\figdir}{../figures/}
+% ---- Trình bày theo mẫu báo cáo của Khoa (chỉ cho bản PDF riêng của bài tabular) ----
+\usepackage{scrextend}
+\changefontsizes[16pt]{13pt}
+\usepackage[section]{placeins}
+% Không để một dòng lẻ của đoạn văn rơi sang trang mới (hoặc ở lại cuối trang).
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\renewcommand{\topfraction}{0.85}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.75}
+\geometry{left=3cm,right=2cm,top=3.3cm,bottom=2.5cm,headheight=32pt,headsep=16pt}
+\newcommand{\bkheader}{%
+  \begin{tabular}[b]{@{}r@{}}\small\ttfamily TRƯỜNG ĐẠI HỌC BÁCH KHOA\\[-1pt]
+  \small\ttfamily KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\end{tabular}\hspace{6pt}%
+  \raisebox{1pt}{\includegraphics[height=26pt]{\sharedroot hcmut.png}}}
+\fancyhf{}
+\fancyhead[R]{\bkheader}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\bkheader}\fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}}
+\titleformat{\chapter}[hang]{\normalfont\fontsize{24.9}{30}\selectfont\bfseries}{\thechapter}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titlespacing{\section}{0pt}{18pt}{8pt}
+\titlespacing{\subsection}{0pt}{14pt}{6pt}
+\captionsetup{labelsep=colon,font=normalsize,labelfont=normalfont,justification=centering,skip=8pt}
 \begin{document}
 \input{\sharedroot cover}
 \pagenumbering{roman}
 \tableofcontents
+\listoffigures
+\listoftables
 \clearpage
 \pagenumbering{arabic}
+% Bản PDF riêng: Kết luận là chương 2.
+\newcommand{\tabconclusion}{\chapter{Kết luận}}
+\newcommand{\tabconsub}{\section}
 \input{chapter}
 \end{document}

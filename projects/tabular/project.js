@@ -18,7 +18,7 @@ window.G1.projects.push({
     samples: "10,686 raw used-car listings (29 columns); 8,111 used for modelling: train 5,677 / validation 1,218 / test 1,216",
     features: "brand, model, manufacturing year, body type, seats, gearbox, fuel, origin, colour, mileage, owners, registration, accessories, city, district, seller statistics, number of images, title keywords; target: price_vnd",
     description:
-      "All used-car listings visible on Chợ Tốt on 20/11/2026 in Ho Chi Minh City (7,575) and Hanoi (3,111), collected through the site's public listing API; new cars are excluded at collection time because their prices are set by the manufacturer and mileage or ownership do not apply. Seller names, account IDs, free-text descriptions, addresses, coordinates and licence plates were dropped. Main issues: missing origin (39%), ownership fields (44-50%) and body type (25%), hidden missing values, junk and mistyped prices, and 179 reposted cars.",
+      "All used-car listings visible on Chợ Tốt on 20/11/2026 in Ho Chi Minh City (7,575) and Hanoi (3,111), collected through the site's public listing API; new cars are excluded at collection time because their prices are set by the manufacturer and mileage or ownership do not apply. Seller names, account IDs, free-text descriptions, addresses, coordinates and licence plates were dropped. Main issues: missing origin (39%), ownership fields (44-50%) and body type (25%), hidden missing values, junk and mistyped prices, and 180 reposted cars.",
   },
   workflow: [
     { title: "Collect and describe the data", detail: "Crawl used-car listings in both cities through the public API, map coded fields to labels, anonymise sellers, and summarise every column." },
@@ -30,7 +30,7 @@ window.G1.projects.push({
   ],
   owners: ["Phan Thị Minh Thơ"],
   status: "done",
-  links: { notebook: "projects/tabular/tabular.ipynb", report: "projects/tabular/tabular-report.pdf", slides: "projects/tabular/slides.html", video: null },
+  links: { notebook: "projects/tabular/tabular.ipynb", report: "projects/tabular/tabular-report.pdf", slides: "projects/tabular/slides.html", video: "https://youtu.be/ypCrnyK79so" },
   results: [
     { model: "Baseline: mean price", metric: "R² (log price) · median error", value: "-0.000 · 35.8%" },
     { model: "Baseline: median of same model and year", metric: "R² (log price) · median error", value: "0.889 · 7.2%" },
@@ -41,7 +41,7 @@ window.G1.projects.push({
     { model: "Gradient boosting", metric: "R² (log price) · median error", value: "0.947 · 6.2%" },
   ],
   questions: [
-    { q: "Why are values missing?", a: "Three kinds: hidden (seats 'Other', near-zero mileage on old cars), left blank by the seller, and empty seller statistics for sellers with no sales or ratings yet. Blank fields go missing together and depend on the seller, but not on price: for the same model and year, listings with and without a value have the same relative price (1.00)." },
+    { q: "Why are values missing?", a: "Three kinds: hidden (seats 'Other', near-zero mileage on old cars), left blank by the seller, and empty seller statistics for sellers with no sales or ratings yet. Blank fields go missing together and depend on the seller. For the same model and year, listings with and without a value have the same median relative price (1.00), so blanks can be filled from other columns; ownership fields keep an 'unknown' level because a blank may hide a car with many previous owners." },
     { q: "How should they be filled?", a: "Hiding 20% of known values and filling them back: the most common value of the same model is right 91% of the time for body type and seats and 67% for origin, against 41%, 53% and 53% for one overall value. Colour and ownership cannot be inferred from the model and stay as an 'unknown' group." },
     { q: "Does the filling strategy change the model?", a: "Barely: on the 628 validation listings with missing values, filling by model gives 6.2% median error and simple filling 6.0%, because the model already sees the car model. What matters is not dropping rows: dropping incomplete rows keeps only 2,784 of 5,677 training listings and raises the error to 7.6%." },
     { q: "How fast do cars lose value?", a: "About 8.8% per year of age within the same model; Mazda keeps value best (6.3% a year, 49% left at 12 years), Mercedes-Benz loses it fastest (13.6%, 20% left), Toyota is in the middle (8.2%)." },
