@@ -1,4 +1,4 @@
-\chapter[Phân loại phản hồi của sinh viên]{Phân loại phản hồi của sinh viên theo cảm xúc và chủ đề}
+\chapter{Phân loại phản hồi của sinh viên}
 
 \section{Bài toán và hướng tiếp cận}
 
@@ -85,13 +85,13 @@ như bài báo mô tả.
 
 Phân tích khám phá chỉ dùng tập train, trừ Hình~\ref{fig:text-labels} so sánh ba tập.
 
-\reportfig{fig01_label_distribution.png}{Cả hai nhãn đều mất cân bằng: trong train, \texttt{neutral} chỉ chiếm 4.0\%
+\reportfig[Phân bố nhãn cảm xúc và chủ đề.]{fig01_label_distribution.png}{Cả hai nhãn đều mất cân bằng: trong train, \texttt{neutral} chỉ chiếm 4.0\%
 và chủ đề \texttt{lecturer} chiếm 71.5\%. Tỉ lệ giữa ba tập chênh nhau tối đa 2.1 điểm phần trăm.}{fig:text-labels}
 
 Vì lớp \texttt{neutral} rất nhỏ, accuracy sẽ che mất việc mô hình nhận sai lớp này. Do đó mô hình được chọn theo
 macro-F1, thước đo lấy trung bình F1 của các lớp với trọng số như nhau.
 
-\reportfig{fig02_topic_sentiment_heatmap.png}{Tỉ lệ và số câu tiêu cực theo chủ đề: \texttt{facility} 95.4\% (474 câu),
+\reportfig[Tỉ lệ và số câu tiêu cực theo chủ đề.]{fig02_topic_sentiment_heatmap.png}{Tỉ lệ và số câu tiêu cực theo chủ đề: \texttt{facility} 95.4\% (474 câu),
 \texttt{program} 78.0\% (1 716 câu), \texttt{others} 40.2\% (226 câu), \texttt{lecturer} 35.6\% (2 909 câu).
 Phản hồi về cơ sở vật chất ít nhưng gần như toàn là phàn nàn, còn giảng viên chiếm 54.6\% tổng số câu tiêu
 cực.}{fig:text-topic}
@@ -100,14 +100,14 @@ Tỉ lệ từng cặp chủ đề và cảm xúc trên tập train khớp với
 ô), trừ ô \texttt{lecturer} x \texttt{positive} (44.38\% so với 33.57\%). Ô này có vẻ là lỗi đánh máy của bài báo: hàng
 \texttt{lecturer} của bài báo chỉ cộng lại được 60.76\% thay vì 71.76\%.
 
-\reportfig{fig03_sentence_length.png}{Trung vị độ dài là 12 từ với câu \texttt{negative}, 9 với \texttt{positive} và 6
+\reportfig[Độ dài câu theo nhãn cảm xúc.]{fig03_sentence_length.png}{Trung vị độ dài là 12 từ với câu \texttt{negative}, 9 với \texttt{positive} và 6
 với \texttt{neutral}. Câu tiêu cực dài hơn vì thường kèm lý do và đề xuất, nhưng các phân phối chồng lấn nhiều nên độ
 dài không được dùng làm đặc trưng.}{fig:text-length}
 
 Chia theo khoảng 5 từ như bài báo, 74.6\% số câu train không quá 15 từ, thấp hơn mức ``hơn 83\%'' của bài báo, có thể vì
 bài báo đếm từ sau khi tách từ còn nhóm đếm âm tiết. Khoảng 43\% câu \texttt{others} chỉ có 1-5 từ.
 
-\reportfig{fig04_top_ngrams.png}{Câu tích cực chủ yếu chứa từ khen (\textit{nhiệt tình}, \textit{dễ}), câu tiêu cực chứa
+\reportfig[Từ và cụm từ phổ biến theo nhãn cảm xúc.]{fig04_top_ngrams.png}{Câu tích cực chủ yếu chứa từ khen (\textit{nhiệt tình}, \textit{dễ}), câu tiêu cực chứa
 từ góp ý, phàn nàn (\textit{nên}, \textit{cần}, \textit{hơn}), câu trung tính chứa cụm kiểu ``không có ý kiến''. Từ vựng
 tách biệt rõ giữa các lớp, nên biểu diễn câu bằng tần suất từ là hướng hợp lý.}{fig:text-ngrams}
 
@@ -143,7 +143,7 @@ gói thành một \texttt{Pipeline} của scikit-learn, nên TF-IDF chỉ đư�
 
 \subsection{So sánh các bộ phân lớp trên TF-IDF}
 
-\reportfig{fig05_model_comparison.png}{Accuracy và macro-F1 validation của các bộ phân lớp trên cùng đặc trưng TF-IDF.
+\reportfig[Accuracy và macro-F1 validation của các bộ phân lớp trên TF-IDF.]{fig05_model_comparison.png}{Accuracy và macro-F1 validation của các bộ phân lớp trên cùng đặc trưng TF-IDF.
 LinearSVC tốt nhất ở cả hai nhãn (0.773 với \texttt{sentiment}, 0.748 với \texttt{topic}).}{fig:text-models}
 
 LinearSVC đạt macro-F1 validation cao nhất ở cả hai nhãn, Logistic Regression kém khoảng 2 điểm (0.753 và 0.727), còn
@@ -173,7 +173,7 @@ Nhãn & Bộ phân lớp & TF-IDF & Embedding \\
 \end{tabular}
 \end{table}
 
-\reportfig{fig05b_tfidf_vs_embedding_val.png}{Macro-F1 validation của cùng bộ phân lớp trên TF-IDF và trên embedding.
+\reportfig[Macro-F1 validation trên TF-IDF và trên embedding.]{fig05b_tfidf_vs_embedding_val.png}{Macro-F1 validation của cùng bộ phân lớp trên TF-IDF và trên embedding.
 Với \texttt{sentiment}, embedding tăng 5.1 điểm với LinearSVC và 2.0 điểm với Logistic Regression; với \texttt{topic},
 LinearSVC gần như không đổi (+0.2 điểm) còn Logistic Regression giảm 2.2 điểm.}{fig:text-emb}
 
@@ -186,7 +186,7 @@ dù với \texttt{topic} mức chênh so với TF-IDF rất nhỏ.
 \section{Đánh giá trên tập test}
 
 \begin{table}[H]\centering
-\caption{Kết quả trên tập test. Hàng in đậm là mô hình cuối cùng, chọn theo macro-F1 validation.}\label{tab:text-test}
+\caption[Kết quả trên tập test.]{Kết quả trên tập test. Hàng in đậm là mô hình cuối cùng, chọn theo macro-F1 validation.}\label{tab:text-test}
 \begin{tabular}{llrrr}
 \toprule
 Nhãn & Mô hình & Accuracy & Macro-F1 & Weighted-F1 \\
@@ -216,13 +216,13 @@ Cùng LinearSVC, embedding tăng macro-F1 test 6.2 điểm với \texttt{sentime
 Weighted-F1 của mô hình cuối cùng (0.917 và 0.857) cao hơn mô hình Logistic Regression của bài báo gốc (khoảng 0.88 và
 0.84).
 
-\reportfig{fig06_confusion_matrices.png}{Ma trận nhầm lẫn của mô hình cuối cùng (chuẩn hóa theo hàng, nên đường chéo là
+\reportfig[Ma trận nhầm lẫn của mô hình cuối cùng.]{fig06_confusion_matrices.png}{Ma trận nhầm lẫn của mô hình cuối cùng (chuẩn hóa theo hàng, nên đường chéo là
 recall). Recall đạt 95.0\% với \texttt{negative} và 92.8\% với \texttt{positive} nhưng chỉ 53.3\% với
 \texttt{neutral}: 28.7\% câu \texttt{neutral} bị đoán là \texttt{positive} và 18.0\% là \texttt{negative}. Với chủ đề,
 \texttt{others} chỉ đạt 56.0\%.}{fig:text-cm}
 
 \begin{table}[H]\centering
-\caption{F1 từng lớp so với mô hình Logistic Regression của bài báo gốc trên cùng tập test.}\label{tab:text-perclass}
+\caption[F1 từng lớp so với mô hình của bài báo gốc.]{F1 từng lớp so với mô hình Logistic Regression của bài báo gốc trên cùng tập test.}\label{tab:text-perclass}
 \begin{tabular}{llrrr}
 \toprule
 Nhãn & Lớp & Nhóm & Bài báo & Chênh lệch \\
@@ -248,7 +248,7 @@ Mô hình cuối cùng dùng embedding 1024 chiều, các chiều này không �
 Vì vậy nhóm phân tích mô hình TF-IDF tốt nhất (LinearSVC trên TF-IDF), mô hình có một trọng số cho mỗi cặp (lớp,
 n-gram): trọng số dương càng lớn thì n-gram càng đẩy câu về lớp đó.
 
-\reportfig{fig08_top_ngrams.png}{N-gram mạnh nhất theo lớp cảm xúc của LinearSVC trên TF-IDF. \texttt{positive} dựa vào
+\reportfig[N-gram mạnh nhất theo lớp cảm xúc của LinearSVC.]{fig08_top_ngrams.png}{N-gram mạnh nhất theo lớp cảm xúc của LinearSVC trên TF-IDF. \texttt{positive} dựa vào
 \textit{nhiệt\_tình} (+3.83), \textit{tốt} (+3.10); \texttt{negative} dựa vào \textit{chưa} (+4.59), \textit{cần}
 (+4.59), \textit{nên} (+4.37); \texttt{neutral} dựa vào \textit{rất ít} (+3.08), \textit{nhưng hơi}
 (+2.51).}{fig:text-words}
@@ -268,14 +268,14 @@ có 167 câu. Hai kết quả này không mâu thuẫn với ma trận nhầm l�
 còn ở đây là số câu. \texttt{positive} có 1 590 câu nên chỉ 4\% bị đoán sai thành \texttt{negative} đã là 66 câu, còn
 \texttt{neutral} sai gần một nửa nhưng chỉ có 167 câu.
 
-\reportfig{fig09_error_by_length.png}{Tỉ lệ đoán sai theo độ dài câu: 1-5 từ 10.6\%, 6-10 từ 7.5\%, 11-20 từ 8.4\%,
+\reportfig[Tỉ lệ đoán sai theo độ dài câu.]{fig09_error_by_length.png}{Tỉ lệ đoán sai theo độ dài câu: 1-5 từ 10.6\%, 6-10 từ 7.5\%, 11-20 từ 8.4\%,
 21-30 từ 8.0\%, trên 30 từ 6.1\%. Câu ngắn có ít từ để mô hình dựa vào.}{fig:text-err-length}
 
-\reportfig{fig10_error_by_word.png}{Tỉ lệ đoán sai theo loại từ trong câu. Câu có từ đối lập (\textit{nhưng},
+\reportfig[Tỉ lệ đoán sai theo loại từ trong câu.]{fig10_error_by_word.png}{Tỉ lệ đoán sai theo loại từ trong câu. Câu có từ đối lập (\textit{nhưng},
 \textit{tuy}, ...) sai 18.4\%, gấp 2.4 lần câu không có (7.8\%); câu có từ góp ý sai 6.1\% so với 8.8\%; câu có từ phủ
 định sai 7.9\% so với 8.4\%.}{fig:text-err-word}
 
-\reportfig{fig11_error_by_topic.png}{Tỉ lệ đoán sai theo chủ đề: câu thuộc \texttt{others} sai 30.2\%, so với 8.3\% trên
+\reportfig[Tỉ lệ đoán sai theo chủ đề.]{fig11_error_by_topic.png}{Tỉ lệ đoán sai theo chủ đề: câu thuộc \texttt{others} sai 30.2\%, so với 8.3\% trên
 toàn tập test.}{fig:text-err-topic}
 
 Từ phủ định gần như không ảnh hưởng đến tỉ lệ sai, còn câu có từ góp ý lại ít sai hơn vì dữ liệu luôn gán lời góp ý là
