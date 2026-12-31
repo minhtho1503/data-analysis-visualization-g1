@@ -54,7 +54,7 @@ data/
 \toprule
 Tập & Ban đầu & Ảnh nhỏ & Ảnh trùng & Còn lại & Số ảnh mỗi món \\
 \midrule
-train & 17 581 & 5 & 361 & 17 215 & 306 - 1 047 \\
+train & 17 581 & 5 & 360 & 17 216 & 306 - 1 047 \\
 val & 2 515 & 0 & 0 & 2 515 & 45 - 153 \\
 test & 5 040 & 0 & 0 & 5 040 & 89 - 306 \\
 \bottomrule
@@ -63,8 +63,9 @@ test & 5 040 & 0 & 0 & 5 040 & 89 - 306 \\
 
 \section{Kiểm tra chất lượng dữ liệu}
 
-Mỗi ảnh được mở một lần để ghi lại: file có đọc được không, định dạng thật theo nội dung file, chế độ màu, kích thước,
-mã băm cảm nhận (pHash) và độ bão hòa, độ sáng trung bình. Bảng~\ref{tab:img-quality} tổng hợp kết quả.
+Mỗi ảnh được mở một lần để ghi lại: file có đọc được không, định dạng thật theo nội dung file, chế độ màu và kích
+thước. pHash (để tìm ảnh trùng) và độ bão hòa, độ sáng (cho phân tích khám phá) được tính riêng trên ảnh ở độ phân giải
+gốc. Bảng~\ref{tab:img-quality} tổng hợp kết quả.
 
 \begin{table}[H]\centering
 \caption{Các vấn đề chất lượng dữ liệu và cách xử lý.}\label{tab:img-quality}
@@ -79,7 +80,7 @@ Cạnh ngắn dưới 128 px & 9 ảnh (5 ở train) & bỏ khỏi train; giữ 
 Kích thước khác nhau & cạnh ngắn từ 83 đến 4 912 px, trung vị 700 px & đưa về 224 x 224 \\
 Ảnh trùng giữa train và val/test & 186 cặp & bỏ khỏi train \\
 Ảnh trùng mang nhãn khác & 65 cặp & bỏ khỏi train; đánh dấu ở val/test \\
-Ảnh trùng cùng nhãn trong train & 153 cặp & giữ một bản cho mỗi nhóm, bỏ các bản còn lại khỏi train \\
+Ảnh trùng cùng nhãn trong train & 152 cặp & giữ một bản cho mỗi nhóm, bỏ các bản còn lại khỏi train \\
 Lớp mất cân bằng & món nhiều ảnh nhất gấp 3.5 lần món ít nhất & chọn mô hình theo macro-F1 \\
 \bottomrule
 \end{tabular}
@@ -90,8 +91,8 @@ Lớp mất cân bằng & món nhiều ảnh nhất gấp 3.5 lần món ít nh�
 
 Để tìm ảnh trùng, mỗi ảnh được tóm tắt bằng pHash, một mã 64 bit mô tả cấu trúc tổng thể của ảnh: hai bản của cùng một
 ảnh (dù đã bị nén lại, thu nhỏ hay cắt nhẹ) có mã giống hoặc gần giống nhau. Nhóm so sánh toàn bộ 315 896 680 cặp ảnh
-bằng phép XOR và đếm bit của numpy, và coi hai ảnh là trùng nếu mã của chúng khác nhau không quá 6 bit. Kết quả có 403
-cặp trùng (239 cặp trùng hoàn toàn, 164 cặp gần trùng), liên quan đến 757 ảnh (3.0\% bộ dữ liệu).
+bằng phép XOR và đếm bit của numpy, và coi hai ảnh là trùng nếu mã của chúng khác nhau không quá 6 bit. Kết quả có 402
+cặp trùng (237 cặp trùng hoàn toàn, 165 cặp gần trùng), liên quan đến 756 ảnh (3.0\% bộ dữ liệu).
 
 \reportfig[Ví dụ các cặp ảnh trùng.]{fig02_duplicate_pairs.jpg}{Ví dụ các cặp ảnh trùng. Bốn cặp đầu (tên màu đỏ) là cùng một ảnh nhưng được xếp
 vào hai món khác nhau, như bánh bèo và bánh bột lọc; hai cặp tiếp theo có bản sao ở cả train lẫn validation hoặc test;
@@ -99,20 +100,30 @@ hai cặp cuối là ảnh gần trùng trong train.}{fig:img-dups}
 
 \section{Phân tích khám phá dữ liệu}
 
-Phân tích khám phá chỉ dùng tập train, trừ Hình~\ref{fig:img-classes} so sánh ba tập.
+Phân tích khám phá chỉ dùng tập train, trừ phần so sánh ba tập (Hình~\ref{fig:img-splits}).
 
-\reportfig[Số ảnh của mỗi món theo tập.]{fig03_class_counts.png}{Số ảnh của mỗi món theo tập. Bún bò Huế có nhiều ảnh train nhất (1 071 ảnh), bánh pía
-ít nhất (310 ảnh), chênh 3.5 lần; ba tập giữ cùng tỉ lệ giữa các món.}{fig:img-classes}
+\reportfig[Số ảnh train của mỗi món.]{fig03_class_counts.png}{Số ảnh train của mỗi món. Bún bò Huế có nhiều ảnh nhất (1 071 ảnh), bánh pía ít nhất
+(310 ảnh), chênh 3.5 lần; 20/30 món nằm trong khoảng $\pm$25\% quanh trung vị 560 ảnh và chỉ 4 món có dưới 400
+ảnh.}{fig:img-classes}
 
 Mất cân bằng chỉ ở mức vừa phải và món ít ảnh nhất vẫn có hơn 300 ảnh train, nên nhóm giữ mọi món, không lấy mẫu lại và
 không dùng trọng số lớp, nhưng vẫn chọn mô hình theo macro-F1 để mọi món có trọng số như nhau.
+
+\paragraph{Train, validation và test có cùng phân bố không?} Có. Về nhãn, mỗi món chiếm cùng một tỉ lệ ở cả ba tập,
+chênh lệch lớn nhất so với train chỉ 0.04 điểm phần trăm (Hình~\ref{fig:img-splits}), vì tác giả chia riêng từng món
+theo tỉ lệ 70/10/20. Về ảnh, cạnh ngắn trung vị của cả ba tập đều là 700 px; tỉ lệ ảnh dưới 224 px (1.3-1.4\%), tỉ lệ
+file không phải JPEG (0.4-0.6\%), độ bão hòa trung bình (0.42) và độ sáng trung bình (0.61) gần như bằng nhau. Điểm
+khác biệt duy nhất là ảnh trùng nối các tập với nhau, tức rò rỉ dữ liệu, được xử lý khi làm sạch train.
+
+\reportfig[Tỉ lệ của mỗi món trong ba tập.]{fig03b_label_share_by_split.png}{Tỉ lệ của mỗi món trong train, validation và test. Ba điểm gần như trùng
+nhau ở mọi món.}{fig:img-splits}
 
 \reportfig[Bốn ảnh train ngẫu nhiên của mỗi món.]{fig04_sample_grid.jpg}{Bốn ảnh train ngẫu nhiên của mỗi món. Ảnh được chụp từ nhiều góc, nhiều kiểu bày đĩa và
 điều kiện ánh sáng khác nhau. Nhiều món rất giống nhau, như các món nước (phở, bún bò Huế, hủ tiếu, bún riêu, bánh canh)
 hay các loại bánh làm từ bột gạo (bánh bèo, bánh đúc, bánh bột lọc).}{fig:img-samples}
 
 \reportfig[Độ bão hòa và độ sáng trung bình của ảnh theo món.]{fig05_colour_stats.png}{Độ bão hòa và độ sáng trung bình của ảnh theo món. Trung vị độ bão hòa của các món chỉ
-trải từ 0.33 (cháo lòng) đến 0.52 (bánh xèo), trong khi khoảng tứ phân vị bên trong một món trung bình đã rộng 0.16, nên
+trải từ 0.34 (cháo lòng) đến 0.53 (bánh xèo), trong khi khoảng tứ phân vị bên trong một món trung bình đã rộng 0.16, nên
 màu sắc tổng thể khó đủ để phân biệt 30 món.}{fig:img-colour}
 
 \section{Tiền xử lý và tăng cường dữ liệu}
@@ -122,12 +133,14 @@ trên train.
 
 \begin{enumerate}
   \item Làm sạch train: bỏ 5 ảnh có cạnh ngắn dưới 128 px, 182 ảnh trùng với validation hoặc test, 35 ảnh trùng mang nhãn
-        khác và 144 ảnh lặp lại cùng nhãn; train còn 17 215 ảnh. Ảnh validation và test được đánh dấu nếu có bản gần trùng
+        khác và 143 ảnh lặp lại cùng nhãn; train còn 17 216 ảnh. Ảnh validation và test được đánh dấu nếu có bản gần trùng
         trong train trước khi làm sạch (123 ảnh test) hoặc có bản sao mang nhãn khác (37 ảnh test).
   \item Mã hóa nhãn bằng \texttt{LabelEncoder}: 30 tên món thành số nguyên 0-29.
   \item Thu nhỏ một lần và lưu lại: ResNet50 nhận ảnh 224 x 224 px, trong khi ảnh gốc có cạnh ngắn trung vị 700 px, và
-        giải mã ảnh JPEG lớn ở mọi epoch rất chậm. Mọi ảnh được thu nhỏ để cạnh ngắn bằng 256 px (giữ tỉ lệ) và lưu vào
-        \texttt{data/processed/} cùng cấu trúc thư mục; mọi mô hình đọc ảnh từ đây, ảnh gốc không bị thay đổi.
+        giải mã ảnh JPEG lớn ở mọi epoch rất chậm. Mọi ảnh còn lại sau khi làm sạch được thu nhỏ để cạnh ngắn bằng 256 px (giữ tỉ lệ)
+        và lưu vào \texttt{data/processed/} cùng cấu trúc thư mục; mọi mô hình đọc ảnh từ đây, ảnh gốc không bị thay
+        đổi. Một \texttt{Dataset} của PyTorch đọc từng ảnh và áp dụng phép biến đổi, và \texttt{DataLoader} ghép ảnh
+        thành batch (64 ảnh, xáo trộn mỗi epoch với train; 128 ảnh, giữ thứ tự với validation và test).
   \item Đưa ảnh vào mạng: đổi kích thước để cạnh ngắn bằng 256 px (ảnh nhỏ hơn được phóng to), cắt phần giữa
         224 x 224 px, chuẩn hóa từng kênh màu theo trung bình và độ lệch chuẩn của ImageNet. Ảnh luôn được cắt thành hình
         vuông nên không cần thêm viền.
@@ -166,7 +179,8 @@ như một hàm có sẵn: nhận ảnh 224 x 224 và trả về một vector 2 
 thành xác suất của từng lớp. Ba mô hình được xây dựng (Bảng~\ref{tab:img-models}). Logistic Regression nhiều lớp là một
 lớp tuyến tính cộng softmax, đúng bằng lớp cuối của ResNet50, nên cả ba mô hình có cùng một kiểu đầu phân loại và chỉ
 khác nhau ở đặc trưng. Mô hình được huấn luyện trên train đã làm sạch và chọn theo macro-F1 trên validation; tập test
-chỉ dùng một lần. Logistic Regression dùng tham số mặc định của scikit-learn.
+chỉ dùng một lần. Logistic Regression dùng tham số mặc định của scikit-learn, chỉ nâng giới hạn số vòng lặp
+(\texttt{max\_iter}) lên 3 000.
 
 \begin{table}[H]\centering
 \caption{Ba mô hình được so sánh.}\label{tab:img-models}
@@ -185,7 +199,7 @@ Baseline thủ công & histogram màu + SIFT (OpenCV) & đầu phân loại & Lo
 
 ResNet50 bỏ lớp phân loại cuối và giữ nguyên toàn bộ trọng số; mỗi ảnh đi qua mạng một lần và trở thành một vector
 2 048 chiều, rồi Logistic Regression được huấn luyện trên vector của tập train. Chỉ huấn luyện đầu phân loại đã đạt
-macro-F1 validation 0.694 và top-3 0.873, trong khi đoán ngẫu nhiên chỉ đạt khoảng 0.033.
+macro-F1 validation 0.694 và top-3 0.874, trong khi đoán ngẫu nhiên chỉ đạt khoảng 0.033.
 
 \subsection{Fine-tune nhẹ ResNet50}
 
@@ -195,9 +209,9 @@ learning rate nhỏ ($10^{-4}$) để không phá vỡ trọng số đã học, 
 validation cao nhất được giữ lại.
 
 \reportfig[Hàm mất mát train và kết quả validation qua các epoch.]{fig07_finetune_curves.png}{Hàm mất mát train và kết quả validation qua các epoch. Macro-F1 validation tăng từ
-0.767 lên 0.817 rồi 0.840; đường chấm là macro-F1 của cách trích đặc trưng (0.694).}{fig:img-ft}
+0.767 lên 0.818 rồi 0.836; đường chấm là macro-F1 của cách trích đặc trưng (0.694).}{fig:img-ft}
 
-Sau fine-tune, macro-F1 validation là 0.840, cao hơn cách trích đặc trưng 14.6 điểm; ngay sau epoch đầu tiên mô hình đã
+Sau fine-tune, macro-F1 validation là 0.836, cao hơn cách trích đặc trưng 14.2 điểm; ngay sau epoch đầu tiên mô hình đã
 vượt cách trích đặc trưng. Validation vẫn đang tăng ở epoch 3, nên huấn luyện thêm có thể còn cải thiện.
 
 \subsection{Baseline: đặc trưng thủ công}
@@ -213,9 +227,9 @@ tính trên ảnh 128 x 128 px:
         từng cụm (256 chiều).
 \end{itemize}
 
-Baseline đạt macro-F1 validation 0.241, cao hơn đoán ngẫu nhiên nhưng thấp hơn ResNet50 trích đặc trưng gần 3 lần: màu
+Baseline đạt macro-F1 validation 0.246, cao hơn đoán ngẫu nhiên nhưng thấp hơn ResNet50 trích đặc trưng gần 3 lần: màu
 sắc và hình dạng cục bộ không đủ để phân biệt các món có màu và cách bày giống nhau. Theo cách chọn mô hình,
-\textbf{ResNet50 fine-tune nhẹ} (macro-F1 validation 0.840) là mô hình cuối cùng.
+\textbf{ResNet50 fine-tune nhẹ} (macro-F1 validation 0.836) là mô hình cuối cùng.
 
 \section{Đánh giá trên tập test}
 
@@ -226,26 +240,26 @@ sắc và hình dạng cục bộ không đủ để phân biệt các món có 
 \toprule
 Mô hình & Đặc trưng & Accuracy & Macro-F1 & Top-3 & Top-5 \\
 \midrule
-Baseline thủ công & histogram màu + SIFT & 0.2522 & 0.2400 & 0.4544 & 0.5683 \\
-ResNet50 trích đặc trưng & ResNet50 giữ nguyên & 0.6952 & 0.6945 & 0.8762 & 0.9306 \\
-\textbf{ResNet50 fine-tune nhẹ} & \textbf{layer4 học lại} & \textbf{0.8363} & \textbf{0.8397} & \textbf{0.9470} & \textbf{0.9738} \\
+Baseline thủ công & histogram màu + SIFT & 0.2516 & 0.2411 & 0.4534 & 0.5776 \\
+ResNet50 trích đặc trưng & ResNet50 giữ nguyên & 0.6966 & 0.6958 & 0.8768 & 0.9306 \\
+\textbf{ResNet50 fine-tune nhẹ} & \textbf{layer4 học lại} & \textbf{0.8290} & \textbf{0.8319} & \textbf{0.9462} & \textbf{0.9712} \\
 \midrule
 Bài báo gốc & & 0.7754 & & & 0.9607 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Mô hình cuối cùng đạt accuracy 0.8363 và top-5 0.9738, cao hơn bài báo gốc (0.7754 và 0.9607). Thứ tự ba mô hình trên
-test giống trên validation, và macro-F1 trên test gần như bằng trên validation (0.8397 so với 0.8403).
+Mô hình cuối cùng đạt accuracy 0.8290 và top-5 0.9712, cao hơn bài báo gốc (0.7754 và 0.9607). Thứ tự ba mô hình trên
+test giống trên validation, và macro-F1 trên test gần như bằng trên validation (0.8319 so với 0.8360).
 
-\reportfig[Ba mô hình trên cùng tập test.]{fig08_model_comparison.png}{Ba mô hình trên cùng tập test, cùng một kiểu đầu phân loại. Macro-F1 tăng từ 0.240
-(đặc trưng thủ công) lên 0.695 (ResNet50 trích đặc trưng, +45.5 điểm) và 0.840 (fine-tune nhẹ, thêm 14.5
+\reportfig[Ba mô hình trên cùng tập test.]{fig08_model_comparison.png}{Ba mô hình trên cùng tập test, cùng một kiểu đầu phân loại. Macro-F1 tăng từ 0.241
+(đặc trưng thủ công) lên 0.696 (ResNet50 trích đặc trưng, +45.5 điểm) và 0.832 (fine-tune nhẹ, thêm 13.6
 điểm).}{fig:img-features}
 
-\reportfig[F1 của từng món trên test.]{fig09_per_class_f1.png}{F1 của từng món trên test. F1 trải từ 0.63 (bánh canh) đến 0.97 (bánh mì); ba món khó
+\reportfig[F1 của từng món trên test.]{fig09_per_class_f1.png}{F1 của từng món trên test. F1 trải từ 0.63 (bánh canh) đến 0.96 (bánh mì); ba món khó
 nhất (bánh canh, bánh đúc, hủ tiếu) đều thuộc nhóm món nước hoặc bánh làm từ bột gạo.}{fig:img-perclass}
 
-\reportfig[Ma trận nhầm lẫn chuẩn hóa theo hàng.]{fig10_confusion_matrix.png}{Ma trận nhầm lẫn chuẩn hóa theo hàng. Số màu đỏ là 15 ô ngoài đường chéo từ 5\%
+\reportfig[Ma trận nhầm lẫn chuẩn hóa theo hàng.]{fig10_confusion_matrix.png}{Ma trận nhầm lẫn chuẩn hóa theo hàng. Số màu đỏ là 14 ô ngoài đường chéo từ 5\%
 trở lên, trên tổng số 870 ô: lỗi tập trung vào một số cặp món.}{fig:img-cm}
 
 \subsection{Những món nào hay bị nhầm với nhau?}
@@ -256,11 +270,11 @@ trở lên, trên tổng số 870 ô: lỗi tập trung vào một số cặp m�
 \toprule
 Món thực tế & Bị đoán thành & Tỉ lệ & Số ảnh & Chiều ngược lại \\
 \midrule
-Bánh bèo & Bánh đúc & 12.4\% & 16 & 3.0\% \\
-Bún riêu & Bún bò Huế & 10.4\% & 24 & 4.6\% \\
-Bánh canh & Hủ tiếu & 10.4\% & 20 & 10.2\% \\
-Hủ tiếu & Bánh canh & 10.2\% & 20 & 10.4\% \\
-Bún mắm & Canh chua & 9.0\% & 14 & 2.4\% \\
+Hủ tiếu & Bánh canh & 15.2\% & 30 & 7.8\% \\
+Bún riêu & Bún bò Huế & 14.3\% & 33 & 2.6\% \\
+Phở & Bánh canh & 14.2\% & 23 & 1.0\% \\
+Phở & Hủ tiếu & 8.6\% & 14 & 3.1\% \\
+Phở & Bún bò Huế & 8.0\% & 13 & 4.9\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -268,35 +282,36 @@ Bún mắm & Canh chua & 9.0\% & 14 & 2.4\% \\
 \reportfig[Lỗi của các cặp món bị nhầm nhiều nhất.]{fig11_confused_pairs.jpg}{Ba lỗi của mỗi cặp nhầm nhiều nhất (đỏ) cạnh một ảnh đoán đúng của món bị đoán
 nhầm sang (xanh).}{fig:img-pairs}
 
-Năm cặp này chiếm 94 trên 825 lỗi. Mọi cặp đều là hai món cùng nhóm: bánh làm từ bột gạo hoặc món nước, đúng với những
-nhóm món giống nhau đã thấy khi phân tích khám phá. Bánh canh và hủ tiếu bị nhầm theo cả hai chiều với tỉ lệ gần bằng
-nhau.
+Năm cặp này chiếm 113 trên 862 lỗi (13.1\%). Cả năm cặp đều là các món nước có sợi trắng trong tô (phở, hủ tiếu, bánh
+canh, bún riêu, bún bò Huế), đúng với nhóm món giống nhau đã thấy khi phân tích khám phá. Phở bị nhầm sang ba món nước
+khác, còn hủ tiếu và bánh canh bị nhầm theo cả hai chiều.
 
 \subsection{Mô hình sai ở đâu?}
 
 \reportfig[Tỉ lệ đoán sai theo độ tin cậy, bản sao, độ sáng và kích thước ảnh.]{fig12_error_analysis.png}{Tỉ lệ đoán sai trên test theo độ tin cậy của mô hình, theo việc ảnh có bản sao mang
-nhãn khác, theo độ sáng và theo kích thước ảnh. Tỉ lệ sai chung là 16.4\%.}{fig:img-errors}
+nhãn khác, theo độ sáng và theo kích thước ảnh. Tỉ lệ sai chung là 17.1\%.}{fig:img-errors}
 
 \begin{itemize}
-  \item \textbf{Độ tin cậy} là dấu hiệu rõ nhất: ảnh có xác suất dưới 0.5 sai 61.5\% (576 ảnh), còn ảnh có xác suất trên
-        0.95 chỉ sai 1.9\% (2 732 ảnh, hơn một nửa tập test).
-  \item \textbf{Nhãn mâu thuẫn:} 37 ảnh test có bản sao mang nhãn khác bị đoán sai 51.4\%, so với 16.1\% ở các ảnh còn lại;
+  \item \textbf{Độ tin cậy} là dấu hiệu rõ nhất: ảnh có xác suất dưới 0.5 sai 64.8\% (540 ảnh), còn ảnh có xác suất trên
+        0.95 chỉ sai 1.9\% (2 748 ảnh, hơn một nửa tập test).
+  \item \textbf{Nhãn mâu thuẫn:} 37 ảnh test có bản sao mang nhãn khác bị đoán sai 48.6\%, so với 16.9\% ở các ảnh còn lại;
         với những ảnh này, nhãn trong dữ liệu có thể chính là chỗ sai.
-  \item \textbf{Độ sáng và kích thước} gần như không ảnh hưởng: tỉ lệ sai từ 15.4\% đến 17.5\% giữa bốn nhóm độ sáng, và
-        không có xu hướng rõ theo kích thước ảnh.
-  \item \textbf{Số ảnh train:} hệ số tương quan Spearman giữa số ảnh train và F1 của từng món là -0.08 (p = 0.669). Món khó
+  \item \textbf{Độ sáng và kích thước} ảnh hưởng ít: tỉ lệ sai từ 16.6\% đến 17.6\% giữa bốn nhóm độ sáng. Ảnh có
+        cạnh ngắn dưới 224 px không sai nhiều hơn (15.6\%, 64 ảnh); ảnh trên 800 px sai 20.2\%, cao hơn các nhóm còn lại
+        (14.3-15.6\%) nhưng chênh lệch nhỏ so với độ tin cậy.
+  \item \textbf{Số ảnh train:} hệ số tương quan Spearman giữa số ảnh train và F1 của từng món là -0.02 (p = 0.902). Món khó
         là món giống một món khác, không phải món ít ảnh.
 \end{itemize}
 
 \reportfig[Ảnh test bị đoán sai với độ tin cậy cao nhất.]{fig13_confident_errors.jpg}{Mười sáu ảnh test bị đoán sai với độ tin cậy cao nhất (từ 0.99 trở lên); 3 ảnh
-mang dấu \texttt{[trùng]}, tức có bản sao mang nhãn khác. Độ tin cậy trung vị là 0.54 với ảnh đoán sai và 0.98 với ảnh
+mang dấu \texttt{[trùng]}, tức có bản sao mang nhãn khác. Độ tin cậy trung vị là 0.55 với ảnh đoán sai và 0.98 với ảnh
 đoán đúng.}{fig:img-confident}
 
 \paragraph{Lỗi tự tin là lỗi của nhãn.} Khi mô hình rất chắc chắn mà vẫn sai, nhóm xem lại chính nhãn của ảnh. Trong 16
-ảnh ở Hình~\ref{fig:img-confident}, ít nhất 9 ảnh khớp với món mô hình dự đoán hơn là nhãn gốc: hai ảnh gắn nhãn bánh
-cuốn và nem chua là gỏi cuốn, ảnh gắn nhãn canh chua là cá kho tộ, ảnh gắn nhãn bún bò Huế là phở, ảnh gắn nhãn bún
-riêu là bún bò Huế, ảnh gắn nhãn bánh đúc là bánh giò, ảnh gắn nhãn bánh bột lọc là bánh bèo, ảnh gắn nhãn bánh khọt là
-bánh căn và ảnh gắn nhãn bánh tráng nướng là bánh cuốn. Chỉ 3 trong 16 ảnh có bản sao mang nhãn khác, nên phần lớn nhãn
+ảnh ở Hình~\ref{fig:img-confident}, ít nhất 7 ảnh khớp với món mô hình dự đoán hơn là nhãn gốc: ảnh gắn nhãn bánh
+tráng nướng là bánh cuốn, ảnh gắn nhãn bánh đúc là bánh giò, ảnh gắn nhãn bánh căn là bánh xèo, ảnh gắn nhãn bánh khọt
+là bánh căn, ảnh gắn nhãn bánh bột lọc là bánh bèo, ảnh gắn nhãn nem chua là gỏi cuốn và ảnh gắn nhãn canh chua là cá
+kho tộ. Chỉ 3 trong 16 ảnh có bản sao mang nhãn khác, nên phần lớn nhãn
 sai này không tìm được bằng cách tìm ảnh trùng. Nhãn sai trong tập test làm điểm test thấp hơn chất lượng thật của mô
 hình; nhóm không sửa nhãn để giữ nguyên tập test chính thức.
 
@@ -311,18 +326,18 @@ thấp (dưới 0.5), ứng dụng nên hiện cả 3 gợi ý thay vì một c�
 
 \section{Kết luận}
 
-Mô hình cuối cùng, ResNet50 với khối cuối được fine-tune nhẹ, đạt accuracy 0.8363, macro-F1 0.8397 và top-3 0.9470
+Mô hình cuối cùng, ResNet50 với khối cuối được fine-tune nhẹ, đạt accuracy 0.8290, macro-F1 0.8319 và top-3 0.9462
 trên tập test, cao hơn bài báo gốc (accuracy 0.7754). Với cùng một kiểu đầu phân loại, đặc trưng học sẵn từ ImageNet là
-bước tiến lớn nhất so với đặc trưng thủ công (macro-F1 từ 0.2400 lên 0.6945), và fine-tune nhẹ khối cuối cải thiện thêm
-14.5 điểm. Lỗi tập trung ở các cặp món cùng nhóm và ở các ảnh bị gán nhãn sai trong dữ liệu.
+bước tiến lớn nhất so với đặc trưng thủ công (macro-F1 từ 0.2411 lên 0.6958), và fine-tune nhẹ khối cuối cải thiện thêm
+13.6 điểm. Lỗi tập trung ở các món nước giống nhau và ở các ảnh bị gán nhãn sai trong dữ liệu.
 
 \subsection*{Hạn chế}
 \begin{itemize}
   \item Mỗi ảnh chỉ có một nhãn, trong khi một số ảnh có nhiều món; các biến thể vùng miền của một món được gộp chung.
-  \item Nhãn sai vẫn còn trong val và test: 37 ảnh test có bản sao mang nhãn khác, và ít nhất 9 trong 16 lỗi tự tin
+  \item Nhãn sai vẫn còn trong val và test: 37 ảnh test có bản sao mang nhãn khác, và ít nhất 7 trong 16 lỗi tự tin
         nhất là ảnh bị gán nhãn sai. Nhóm không sửa nhãn, nên điểm test có thể thấp hơn chất lượng thật của mô hình.
   \item pHash chỉ tìm được bản sao của cùng một ảnh, không tìm được hai ảnh khác nhau chụp cùng một đĩa.
-  \item Logistic Regression dùng tham số mặc định; fine-tune chỉ chạy 3 epoch trong khi validation vẫn đang tăng.
+  \item Logistic Regression dùng tham số mặc định (chỉ nâng \texttt{max\_iter}); fine-tune chỉ chạy 3 epoch trong khi validation vẫn đang tăng.
   \item Chỉ một mạng pretrained (ResNet50) được thử.
   \item Ảnh lấy từ Internet thường được chụp đẹp, khác ảnh chụp bằng điện thoại trong quán ăn.
 \end{itemize}

@@ -110,9 +110,9 @@
           <img src="figures/slides/pred_banh_bot_loc.jpg" alt="Ảnh bánh bột lọc">
           <div class="bars-k">
             <h3>Nhãn thật: Banh bot loc</h3>
-            <div class="kbar true"><span>1.</span><span>Banh bot loc</span><i style="width: 94%"></i><span class="n">0.94</span></div>
-            <div class="kbar"><span>2.</span><span>Chao long</span><i style="width: 1%"></i><span class="n">0.01</span></div>
-            <div class="kbar"><span>3.</span><span>Hu tieu</span><i style="width: 1%"></i><span class="n">0.01</span></div>
+            <div class="kbar true"><span>1.</span><span>Banh bot loc</span><i style="width: 96%"></i><span class="n">0.96</span></div>
+            <div class="kbar"><span>2.</span><span>Chao long</span><i style="width: 2%"></i><span class="n">0.02</span></div>
+            <div class="kbar"><span>3.</span><span>Banh canh</span><i style="width: 0.4%"></i><span class="n">0.00</span></div>
             <p class="verdict">Top-1 <span class="ok">đúng</span>, top-3 <span class="ok">đúng</span>.</p>
           </div>
         </div>
@@ -122,9 +122,9 @@
           <img src="figures/slides/pred_bun_bo_hue_top3.jpg" alt="Ảnh bún bò Huế">
           <div class="bars-k">
             <h3>Nhãn thật: Bun bo Hue</h3>
-            <div class="kbar"><span>1.</span><span>Banh canh</span><i style="width: 45%"></i><span class="n">0.45</span></div>
-            <div class="kbar"><span>2.</span><span>Pho</span><i style="width: 18%"></i><span class="n">0.18</span></div>
-            <div class="kbar true"><span>3.</span><span>Bun bo Hue</span><i style="width: 16%"></i><span class="n">0.16</span></div>
+            <div class="kbar"><span>1.</span><span>Banh canh</span><i style="width: 52%"></i><span class="n">0.52</span></div>
+            <div class="kbar"><span>2.</span><span>Pho</span><i style="width: 22%"></i><span class="n">0.22</span></div>
+            <div class="kbar true"><span>3.</span><span>Bun bo Hue</span><i style="width: 14%"></i><span class="n">0.14</span></div>
             <p class="verdict">Top-1 <span class="no">sai</span>, top-3 <span class="ok">đúng</span>.</p>
           </div>
         </div>
@@ -153,7 +153,7 @@
         <table class="sm">
           <thead><tr><th>Tập</th><th class="n">Ban đầu</th><th class="n">Tỉ lệ</th><th class="n">Sau làm sạch</th><th class="n">Mỗi món</th></tr></thead>
           <tbody>
-            <tr><td>train</td><td class="n">17 581</td><td class="n">69.9%</td><td class="n">17 215</td><td class="n">306 - 1 047</td></tr>
+            <tr><td>train</td><td class="n">17 581</td><td class="n">69.9%</td><td class="n">17 216</td><td class="n">306 - 1 047</td></tr>
             <tr><td>val</td><td class="n">2 515</td><td class="n">10.0%</td><td class="n">2 515</td><td class="n">45 - 153</td></tr>
             <tr><td>test</td><td class="n">5 040</td><td class="n">20.1%</td><td class="n">5 040</td><td class="n">89 - 306</td></tr>
           </tbody>
@@ -239,14 +239,14 @@
         <ul class="points sm">
           <li><strong>pHash:</strong> mã 64 bit mô tả cấu trúc tổng thể của ảnh; hai bản của cùng một ảnh (nén lại, thu nhỏ, cắt nhẹ) có mã giống hoặc gần giống nhau.</li>
           <li>So sánh toàn bộ 315 896 680 cặp ảnh; hai ảnh trùng nếu mã khác nhau không quá 6 bit.</li>
-          <li>Kết quả: 403 cặp (239 trùng hoàn toàn, 164 gần trùng), liên quan đến 757 ảnh (3.0%).</li>
+          <li>Kết quả: 402 cặp (237 trùng hoàn toàn, 165 gần trùng), liên quan đến 756 ảnh (3.0%).</li>
         </ul>
         <table class="sm">
           <thead><tr><th>Loại trùng</th><th class="n">Số cặp</th><th>Cách xử lý</th></tr></thead>
           <tbody>
             <tr><td>Giữa train và val/test</td><td class="n">186</td><td>bỏ khỏi train</td></tr>
             <tr><td>Mang nhãn khác nhau</td><td class="n">65</td><td>bỏ khỏi train; đánh dấu ở val/test</td></tr>
-            <tr><td>Cùng nhãn trong train</td><td class="n">153</td><td>giữ một bản cho mỗi nhóm</td></tr>
+            <tr><td>Cùng nhãn trong train</td><td class="n">152</td><td>giữ một bản cho mỗi nhóm</td></tr>
           </tbody>
         </table>
       </div>
@@ -260,17 +260,35 @@
 
 <section class="slide">
   <p class="kicker">04 | Khám phá dữ liệu</p>
-  <h2>Số ảnh theo món và theo tập</h2>
+  <h2>Các món có cân bằng không?</h2>
   <div class="body">
     <div class="row">
       <div class="col w40">
         <ul class="points">
           <li>Bún bò Huế có nhiều ảnh train nhất (1 071), bánh pía ít nhất (310): chênh 3.5 lần.</li>
-          <li>Ba tập giữ cùng tỉ lệ giữa các món.</li>
+          <li>20/30 món nằm trong khoảng ±25% quanh trung vị 560 ảnh; chỉ 4 món có dưới 400 ảnh.</li>
         </ul>
         <p class="key"><b>Nhận xét</b>Mất cân bằng ở mức vừa phải: giữ mọi món, không lấy mẫu lại, nhưng chọn mô hình theo macro-F1 để mọi món có trọng số như nhau.</p>
       </div>
-      <div class="fig"><img src="figures/fig03_class_counts.png" alt="Số ảnh của mỗi món theo tập"></div>
+      <div class="fig"><img src="figures/fig03_class_counts.png" alt="Số ảnh train của mỗi món"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">04 | Khám phá dữ liệu</p>
+  <h2>Train, val và test có cùng phân bố không?</h2>
+  <div class="body">
+    <div class="row">
+      <div class="col w45">
+        <ul class="points sm">
+          <li><strong>Nhãn:</strong> mỗi món chiếm cùng một tỉ lệ ở cả ba tập, chênh lệch lớn nhất so với train chỉ 0.04 điểm phần trăm (tác giả chia riêng từng món theo 70/10/20).</li>
+          <li><strong>Ảnh:</strong> cạnh ngắn trung vị đều là 700 px; tỉ lệ ảnh dưới 224 px (1.3-1.4%), file không phải JPEG (0.4-0.6%), độ bão hòa (0.42) và độ sáng (0.61) trung bình gần như bằng nhau.</li>
+          <li><strong>Khác biệt duy nhất:</strong> ảnh trùng nối các tập với nhau, tức rò rỉ dữ liệu, được xử lý khi làm sạch train.</li>
+        </ul>
+        <p class="key"><b>Nhận xét</b>Val và test đại diện tốt cho train, nên điểm trên hai tập này phản ánh đúng mô hình.</p>
+      </div>
+      <div class="fig"><img src="figures/fig03b_label_share_by_split.png" alt="Tỉ lệ của mỗi món trong train, val và test"></div>
     </div>
   </div>
 </section>
@@ -297,7 +315,7 @@
   <h2>Độ bão hòa và độ sáng theo món</h2>
   <div class="body">
     <div class="fig"><img src="figures/fig05_colour_stats.png" alt="Độ bão hòa và độ sáng trung bình theo món"></div>
-    <p class="key"><b>Nhận xét</b>Trung vị độ bão hòa của các món chỉ trải từ 0.33 (cháo lòng) đến 0.52 (bánh xèo), trong khi khoảng tứ phân vị bên trong một món trung bình đã rộng 0.16: màu sắc tổng thể khó đủ để phân biệt 30 món.</p>
+    <p class="key"><b>Nhận xét</b>Trung vị độ bão hòa của các món chỉ trải từ 0.34 (cháo lòng) đến 0.53 (bánh xèo), trong khi khoảng tứ phân vị bên trong một món trung bình đã rộng 0.16: màu sắc tổng thể khó đủ để phân biệt 30 món.</p>
   </div>
 </section>
 
@@ -309,9 +327,9 @@
   <h2>Các bước tiền xử lý</h2>
   <div class="body">
     <ol class="steps">
-      <li><b>Bước 1</b><h3>Làm sạch train</h3>Bỏ 5 ảnh nhỏ, 182 ảnh trùng với val/test, 35 ảnh trùng mang nhãn khác, 144 ảnh lặp: còn 17 215 ảnh.</li>
+      <li><b>Bước 1</b><h3>Làm sạch train</h3>Bỏ 5 ảnh nhỏ, 182 ảnh trùng với val/test, 35 ảnh trùng mang nhãn khác, 143 ảnh lặp: còn 17 216 ảnh.</li>
       <li><b>Bước 2</b><h3>Mã hóa nhãn</h3><code>LabelEncoder</code>: 30 tên món thành số nguyên 0-29.</li>
-      <li><b>Bước 3</b><h3>Thư mục processed</h3>Thu nhỏ cạnh ngắn về 256 px, lưu vào <code>data/processed/</code> cùng cấu trúc; ảnh gốc giữ nguyên.</li>
+      <li><b>Bước 3</b><h3>Thư mục processed</h3>Thu nhỏ cạnh ngắn về 256 px các ảnh được giữ, lưu vào <code>data/processed/</code> cùng cấu trúc; ảnh gốc giữ nguyên.</li>
       <li><b>Bước 4</b><h3>Đưa vào mạng</h3>Cạnh ngắn 256 px, cắt giữa 224 x 224, chuẩn hóa theo trung bình và độ lệch chuẩn của ImageNet.</li>
       <li><b>Bước 5</b><h3>Chuẩn hóa đặc trưng</h3>L2 cho vector ResNet50; <code>StandardScaler</code> cho đặc trưng thủ công.</li>
     </ol>
@@ -379,7 +397,7 @@
         <li>Adam, learning rate 0.0001 để không phá vỡ trọng số đã học, batch 64, 3 epoch, có tăng cường dữ liệu.</li>
       </ul>
       <ul class="points sm col">
-        <li>Macro-F1 val: 0.767, 0.817, 0.840; giữ epoch tốt nhất. Đường chấm là cách trích đặc trưng (0.694).</li>
+        <li>Macro-F1 val: 0.767, 0.818, 0.836; giữ epoch tốt nhất. Đường chấm là cách trích đặc trưng (0.694).</li>
         <li>Ngay sau epoch đầu, mô hình đã vượt cách trích đặc trưng; val vẫn đang tăng ở epoch 3.</li>
       </ul>
     </div>
@@ -395,9 +413,9 @@
   <div class="body">
     <div class="fig"><img src="figures/fig08_model_comparison.png" alt="Ba mô hình trên cùng tập test"></div>
     <div class="cards">
-      <div class="card"><h3>Baseline thủ công</h3><p class="stat">0.240 <small>macro-F1</small></p></div>
-      <div class="card"><h3>ResNet50 trích đặc trưng</h3><p class="stat">0.695 <small>+45.5 điểm</small></p></div>
-      <div class="card hot"><h3>ResNet50 fine-tune nhẹ</h3><p class="stat">0.840 <small>+14.5 điểm</small></p></div>
+      <div class="card"><h3>Baseline thủ công</h3><p class="stat">0.241 <small>macro-F1</small></p></div>
+      <div class="card"><h3>ResNet50 trích đặc trưng</h3><p class="stat">0.696 <small>+45.5 điểm</small></p></div>
+      <div class="card hot"><h3>ResNet50 fine-tune nhẹ</h3><p class="stat">0.832 <small>+13.6 điểm</small></p></div>
     </div>
   </div>
 </section>
@@ -409,16 +427,16 @@
     <table>
       <thead><tr><th>Mô hình</th><th>Đặc trưng</th><th class="n">Accuracy</th><th class="n">Macro-F1</th><th class="n">Top-3</th><th class="n">Top-5</th></tr></thead>
       <tbody>
-        <tr><td>Baseline thủ công</td><td>histogram màu + SIFT</td><td class="n">0.2522</td><td class="n">0.2400</td><td class="n">0.4544</td><td class="n">0.5683</td></tr>
-        <tr><td>ResNet50 trích đặc trưng</td><td>ResNet50 giữ nguyên</td><td class="n">0.6952</td><td class="n">0.6945</td><td class="n">0.8762</td><td class="n">0.9306</td></tr>
-        <tr class="best"><td>ResNet50 fine-tune nhẹ</td><td>layer4 học lại</td><td class="n">0.8363</td><td class="n">0.8397</td><td class="n">0.9470</td><td class="n">0.9738</td></tr>
+        <tr><td>Baseline thủ công</td><td>histogram màu + SIFT</td><td class="n">0.2516</td><td class="n">0.2411</td><td class="n">0.4534</td><td class="n">0.5776</td></tr>
+        <tr><td>ResNet50 trích đặc trưng</td><td>ResNet50 giữ nguyên</td><td class="n">0.6966</td><td class="n">0.6958</td><td class="n">0.8768</td><td class="n">0.9306</td></tr>
+        <tr class="best"><td>ResNet50 fine-tune nhẹ</td><td>layer4 học lại</td><td class="n">0.8290</td><td class="n">0.8319</td><td class="n">0.9462</td><td class="n">0.9712</td></tr>
         <tr class="ref"><td>Bài báo gốc</td><td></td><td class="n">0.7754</td><td class="n"></td><td class="n"></td><td class="n">0.9607</td></tr>
       </tbody>
     </table>
     <ul class="points">
       <li>Tập test 5 040 ảnh, dùng một lần. Thứ tự ba mô hình giống trên val.</li>
-      <li>Macro-F1 test gần như bằng val (0.8397 so với 0.8403).</li>
-      <li>Mô hình cuối cùng cao hơn bài báo gốc ở accuracy (0.8363 so với 0.7754) và top-5 (0.9738 so với 0.9607).</li>
+      <li>Macro-F1 test gần như bằng val (0.8319 so với 0.8360).</li>
+      <li>Mô hình cuối cùng cao hơn bài báo gốc ở accuracy (0.8290 so với 0.7754) và top-5 (0.9712 so với 0.9607).</li>
     </ul>
   </div>
 </section>
@@ -430,10 +448,10 @@
     <div class="row">
       <div class="col w35">
         <ul class="points">
-          <li>F1 trải từ 0.63 (bánh canh) đến 0.97 (bánh mì).</li>
+          <li>F1 trải từ 0.63 (bánh canh) đến 0.96 (bánh mì).</li>
           <li>Ba món khó nhất: bánh canh, bánh đúc, hủ tiếu.</li>
         </ul>
-        <p class="key"><b>Nhận xét</b>Các món khó đều thuộc nhóm món nước hoặc bánh làm từ bột gạo. Hệ số Spearman giữa số ảnh train và F1 là -0.08 (p = 0.669): món khó là món giống một món khác, không phải món ít ảnh.</p>
+        <p class="key"><b>Nhận xét</b>Các món khó đều thuộc nhóm món nước hoặc bánh làm từ bột gạo. Hệ số Spearman giữa số ảnh train và F1 là -0.02 (p = 0.902): món khó là món giống một món khác, không phải món ít ảnh.</p>
       </div>
       <div class="fig"><img src="figures/fig09_per_class_f1.png" alt="F1 của từng món trên test"></div>
     </div>
@@ -450,7 +468,7 @@
           <li>Chuẩn hóa theo hàng: mỗi hàng là một món thực tế.</li>
           <li>Số màu đỏ là các ô ngoài đường chéo từ 5% trở lên.</li>
         </ul>
-        <p class="key"><b>Nhận xét</b>Chỉ 15 trên 870 ô ngoài đường chéo đạt từ 5% trở lên: lỗi tập trung vào một số ít cặp món.</p>
+        <p class="key"><b>Nhận xét</b>Chỉ 14 trên 870 ô ngoài đường chéo đạt từ 5% trở lên: lỗi tập trung vào một số ít cặp món.</p>
       </div>
       <div class="fig"><img src="figures/fig10_confusion_matrix.png" alt="Ma trận nhầm lẫn chuẩn hóa theo hàng"></div>
     </div>
@@ -466,14 +484,14 @@
         <table>
           <thead><tr><th>Món thực tế</th><th>Bị đoán thành</th><th class="n">Tỉ lệ</th><th class="n">Ngược lại</th></tr></thead>
           <tbody>
-            <tr><td>Bánh bèo</td><td>Bánh đúc</td><td class="n">12.4%</td><td class="n">3.0%</td></tr>
-            <tr><td>Bún riêu</td><td>Bún bò Huế</td><td class="n">10.4%</td><td class="n">4.6%</td></tr>
-            <tr><td>Bánh canh</td><td>Hủ tiếu</td><td class="n">10.4%</td><td class="n">10.2%</td></tr>
-            <tr><td>Hủ tiếu</td><td>Bánh canh</td><td class="n">10.2%</td><td class="n">10.4%</td></tr>
-            <tr><td>Bún mắm</td><td>Canh chua</td><td class="n">9.0%</td><td class="n">2.4%</td></tr>
+            <tr><td>Hủ tiếu</td><td>Bánh canh</td><td class="n">15.2%</td><td class="n">7.8%</td></tr>
+            <tr><td>Bún riêu</td><td>Bún bò Huế</td><td class="n">14.3%</td><td class="n">2.6%</td></tr>
+            <tr><td>Phở</td><td>Bánh canh</td><td class="n">14.2%</td><td class="n">1.0%</td></tr>
+            <tr><td>Phở</td><td>Hủ tiếu</td><td class="n">8.6%</td><td class="n">3.1%</td></tr>
+            <tr><td>Phở</td><td>Bún bò Huế</td><td class="n">8.0%</td><td class="n">4.9%</td></tr>
           </tbody>
         </table>
-        <p class="key"><b>Nhận xét</b>Năm cặp chiếm 94 trên 825 lỗi. Mọi cặp đều là hai món cùng nhóm, đúng với những nhóm món giống nhau đã thấy khi khám phá dữ liệu; bánh canh và hủ tiếu bị nhầm theo cả hai chiều.</p>
+        <p class="key"><b>Nhận xét</b>Năm cặp chiếm 113 trên 862 lỗi. Cả năm cặp đều là các món nước có sợi trắng trong tô, đúng với nhóm món giống nhau đã thấy khi khám phá dữ liệu; phở bị nhầm sang ba món nước khác.</p>
       </div>
       <div class="fig"><img src="figures/fig11_confused_pairs.jpg" alt="Ba lỗi của mỗi cặp nhầm nhiều nhất cạnh một ảnh đoán đúng"></div>
     </div>
@@ -488,9 +506,9 @@
       <div class="fig w60"><img src="figures/fig12_error_analysis.png" alt="Tỉ lệ đoán sai theo độ tin cậy, nhãn mâu thuẫn, độ sáng và kích thước"></div>
       <div class="col">
         <ul class="points sm">
-          <li><strong>Độ tin cậy:</strong> 576 ảnh dưới 0.5 sai 61.5%; 2 732 ảnh trên 0.95 (hơn nửa tập test) sai 1.9%.</li>
-          <li><strong>Nhãn mâu thuẫn:</strong> 37 ảnh test có bản sao mang nhãn khác sai 51.4%, so với 16.1%.</li>
-          <li><strong>Độ sáng, kích thước:</strong> gần như không ảnh hưởng (15.4% đến 17.5% giữa bốn nhóm độ sáng).</li>
+          <li><strong>Độ tin cậy:</strong> 540 ảnh dưới 0.5 sai 64.8%; 2 748 ảnh trên 0.95 (hơn nửa tập test) sai 1.9%.</li>
+          <li><strong>Nhãn mâu thuẫn:</strong> 37 ảnh test có bản sao mang nhãn khác sai 48.6%, so với 16.9%.</li>
+          <li><strong>Độ sáng, kích thước:</strong> ảnh hưởng ít (16.6% đến 17.6% giữa bốn nhóm độ sáng; ảnh trên 800 px sai 20.2%).</li>
         </ul>
         <p class="key"><b>Nhận xét</b>Độ tin cậy của mô hình là dấu hiệu rõ nhất để biết khi nào dự đoán có thể sai.</p>
       </div>
@@ -504,18 +522,17 @@
   <div class="body">
     <div class="row">
       <div class="col">
-        <p>16 ảnh test bị đoán sai với độ tin cậy từ 0.99 trở lên. Ít nhất 9 ảnh khớp với món được dự đoán hơn là nhãn gốc:</p>
+        <p>16 ảnh test bị đoán sai với độ tin cậy từ 0.99 trở lên. Ít nhất 7 ảnh khớp với món được dự đoán hơn là nhãn gốc:</p>
         <table class="xs">
           <thead><tr><th>Nhãn gốc</th><th>Ảnh thực tế là</th></tr></thead>
           <tbody>
-            <tr><td>Bánh cuốn, Nem chua</td><td>gỏi cuốn</td></tr>
-            <tr><td>Canh chua</td><td>cá kho tộ</td></tr>
-            <tr><td>Bún bò Huế</td><td>phở</td></tr>
-            <tr><td>Bún riêu</td><td>bún bò Huế</td></tr>
-            <tr><td>Bánh đúc</td><td>bánh giò</td></tr>
-            <tr><td>Bánh bột lọc</td><td>bánh bèo</td></tr>
-            <tr><td>Bánh khọt</td><td>bánh căn</td></tr>
             <tr><td>Bánh tráng nướng</td><td>bánh cuốn</td></tr>
+            <tr><td>Bánh đúc</td><td>bánh giò</td></tr>
+            <tr><td>Bánh căn</td><td>bánh xèo</td></tr>
+            <tr><td>Bánh khọt</td><td>bánh căn</td></tr>
+            <tr><td>Bánh bột lọc</td><td>bánh bèo</td></tr>
+            <tr><td>Nem chua</td><td>gỏi cuốn</td></tr>
+            <tr><td>Canh chua</td><td>cá kho tộ</td></tr>
           </tbody>
         </table>
         <p class="key"><b>Nhận xét</b>Phần lớn lỗi tự tin là lỗi của nhãn trong dữ liệu. Chỉ 3 trong 16 ảnh có bản sao mang nhãn khác, nên pHash không tìm được các nhãn sai này. Nhóm không sửa nhãn để giữ nguyên tập test chính thức.</p>
@@ -534,7 +551,7 @@
         <ul class="points">
           <li><code>predict_image()</code> chạy cùng quy trình như khi đánh giá: đọc ảnh, đổi sang RGB, đổi kích thước, cắt giữa, chuẩn hóa, rồi mô hình cuối cùng.</li>
           <li>Sáu ảnh test đọc từ file gốc: món đúng nằm trong ba gợi ý ở 5 trên 6 ảnh.</li>
-          <li>Khi xác suất của gợi ý đầu dưới 0.5 (nhóm sai 61.5%), ứng dụng nên hiện cả 3 gợi ý thay vì một câu trả lời.</li>
+          <li>Khi xác suất của gợi ý đầu dưới 0.5 (nhóm sai 64.8%), ứng dụng nên hiện cả 3 gợi ý thay vì một câu trả lời.</li>
         </ul>
       </div>
       <div class="fig"><img src="figures/fig14_predictions.jpg" alt="Ba gợi ý của mô hình cho sáu ảnh test"></div>
@@ -553,9 +570,9 @@
       <div class="col">
         <div class="card"><h3>Kết quả</h3>
           <ul class="points sm">
-            <li>ResNet50 fine-tune nhẹ: accuracy 0.8363, macro-F1 0.8397, top-3 0.9470; cao hơn bài báo gốc (accuracy 0.7754).</li>
-            <li>Cùng đầu phân loại: đặc trưng ImageNet tăng macro-F1 từ 0.2400 lên 0.6945; fine-tune nhẹ thêm 14.5 điểm.</li>
-            <li>Lỗi tập trung ở các cặp món cùng nhóm và ở ảnh bị gán nhãn sai.</li>
+            <li>ResNet50 fine-tune nhẹ: accuracy 0.8290, macro-F1 0.8319, top-3 0.9462; cao hơn bài báo gốc (accuracy 0.7754).</li>
+            <li>Cùng đầu phân loại: đặc trưng ImageNet tăng macro-F1 từ 0.2411 lên 0.6958; fine-tune nhẹ thêm 13.6 điểm.</li>
+            <li>Lỗi tập trung ở các món nước giống nhau và ở ảnh bị gán nhãn sai.</li>
           </ul>
         </div>
         <div class="card"><h3>Hướng mở rộng</h3>
@@ -572,7 +589,7 @@
             <li>Mỗi ảnh một nhãn, dù một số ảnh có nhiều món.</li>
             <li>Nhãn sai vẫn còn trong val và test, nên điểm test có thể thấp hơn chất lượng thật.</li>
             <li>pHash không tìm được hai ảnh khác nhau chụp cùng một đĩa.</li>
-            <li>Logistic Regression dùng tham số mặc định; fine-tune chỉ 3 epoch; chỉ thử một mạng pretrained.</li>
+            <li>Logistic Regression dùng tham số mặc định (chỉ nâng <code>max_iter</code>); fine-tune chỉ 3 epoch; chỉ thử một mạng pretrained.</li>
             <li>Ảnh từ Internet thường chụp đẹp, khác ảnh chụp bằng điện thoại trong quán.</li>
           </ul>
         </div>
