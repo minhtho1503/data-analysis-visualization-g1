@@ -46,7 +46,7 @@
   <p class="kicker">01 | Bài toán và hướng tiếp cận</p>
   <h2>Bài toán: phân loại phản hồi của sinh viên</h2>
   <div class="body">
-    <p class="lead">Tự động phân loại phản hồi cuối học kỳ để nhà trường biết cần cải thiện điều gì.</p>
+    <p class="lead">Tự động phân loại phản hồi cuối học kỳ, hỗ trợ nhà trường xác định vấn đề cần cải thiện.</p>
     <svg class="flowmap dia" viewBox="-1 0 1154 330" role="img" aria-label="Phản hồi của sinh viên được phân loại theo sentiment và topic"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><text x="0" y="20" class="b">INPUT</text><text x="0" y="50" class="t">Phản hồi của sinh viên UIT</text><rect x="0" y="76" width="360" height="58" class="q"/><text x="18" y="112" class="">dạy dễ hiểu , gần gũi sinh viên .</text><rect x="0" y="152" width="360" height="58" class="on2"/><text x="18" y="188" class="">chất lượng phòng thực hành quá kém .</text><rect x="0" y="228" width="360" height="58" class="q"/><text x="18" y="264" class="">sắp xếp lịch học bù chưa hợp lý .</text><path class="a" d="M360 181H444" marker-end="url(#ah3)"/><rect x="446" y="126" width="190" height="110" class="dark"/><text x="541" y="174" class="t w mid">Text</text><text x="541" y="202" class="t w mid">classification</text><path class="a" d="M636 165H672V75H708" marker-end="url(#ah3)"/><path class="a" d="M636 197H672V257H708" marker-end="url(#ah3)"/><rect x="710" y="10" width="442" height="130" class=""/><text x="730" y="38" class="b">TASK 1</text><text x="730" y="68" class="t">Sentiment</text><rect x="730" y="88" width="99.6" height="34" class="chip on"/><text x="739" y="111" class="m on">negative</text><rect x="836.6" y="88" width="89.39999999999999" height="34" class="chip"/><text x="845.6" y="111" class="m">neutral</text><rect x="933.0" y="88" width="99.6" height="34" class="chip"/><text x="942.0" y="111" class="m">positive</text><rect x="710" y="192" width="442" height="130" class=""/><text x="730" y="220" class="b">TASK 2</text><text x="730" y="250" class="t">Topic</text><rect x="730" y="270" width="99.6" height="34" class="chip"/><text x="739" y="293" class="m">lecturer</text><rect x="836.6" y="270" width="89.39999999999999" height="34" class="chip"/><text x="845.6" y="293" class="m">program</text><rect x="933.0" y="270" width="99.6" height="34" class="chip on"/><text x="942.0" y="293" class="m on">facility</text><rect x="1039.6" y="270" width="79.19999999999999" height="34" class="chip"/><text x="1048.6" y="293" class="m">others</text></svg>
     <div class="metrics"><b>Metrics</b><span>Accuracy</span><span>Macro-F1</span><span>Weighted-F1</span></div>
   </div>
@@ -56,7 +56,7 @@
   <p class="kicker">01 | Bài toán và hướng tiếp cận</p>
   <h2>Hướng tiếp cận: text classification</h2>
   <div class="body">
-    <svg class="flowmap dia" viewBox="-1 0 1154 350" role="img" aria-label="Các bước phân loại văn bản"><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><rect x="0" y="10" width="200" height="190" class=""/><text x="16" y="38" class="b">INPUT</text><text x="16" y="70" class="t">Text</text><text x="16" y="106" class="l">Câu phản hồi</text><rect x="0" y="262" width="200" height="80" class="q"/><text x="100" y="307" class="mid l">"gv dạy ko hiểu"</text><path class="a" d="M200 105H236" marker-end="url(#ah4)"/><path class="a" d="M200 302H236" marker-end="url(#ah4)"/><rect x="238" y="10" width="200" height="190" class=""/><text x="254" y="38" class="b">BƯỚC 1</text><text x="254" y="70" class="t">Preprocessing</text><text x="254" y="106" class="l">Từ viết tắt</text><text x="254" y="134" class="l">Lỗi chính tả</text><rect x="238" y="262" width="200" height="80" class="q"/><text x="338" y="295" class="mid l">"giảng viên dạy</text><text x="338" y="319" class="mid l">không hiểu"</text><path class="a" d="M438 105H474" marker-end="url(#ah4)"/><path class="a" d="M438 302H474" marker-end="url(#ah4)"/><rect x="476" y="10" width="200" height="190" class="hotr"/><text x="492" y="38" class="b">BƯỚC 2</text><text x="492" y="70" class="t">Vectorization</text><text x="492" y="106" class="l">TF-IDF</text><text x="492" y="134" class="l">Embedding model</text><rect x="476" y="262" width="200" height="80" class="q"/><text x="576" y="307" class="mid l">[x1, x2, ..., xn]</text><path class="a" d="M676 105H712" marker-end="url(#ah4)"/><path class="a" d="M676 302H712" marker-end="url(#ah4)"/><rect x="714" y="10" width="200" height="190" class="hotr"/><text x="730" y="38" class="b">BƯỚC 3</text><text x="730" y="70" class="t">Classifier</text><text x="730" y="106" class="l">Naive Bayes</text><text x="730" y="134" class="l">Logistic Regression</text><text x="730" y="162" class="l">LinearSVC</text><rect x="714" y="262" width="200" height="80" class="q"/><text x="814" y="307" class="mid l">negative</text><path class="a" d="M914 105H950" marker-end="url(#ah4)"/><path class="a" d="M914 302H950" marker-end="url(#ah4)"/><rect x="952" y="10" width="200" height="190" class=""/><text x="968" y="38" class="b">BƯỚC 4</text><text x="968" y="70" class="t">Evaluation</text><text x="968" y="106" class="l">Dự đoán so với</text><text x="968" y="134" class="l">nhãn thật (test set)</text><rect x="952" y="262" width="200" height="80" class="q"/><text x="1052" y="307" class="mid l">Metrics</text><text x="0" y="242" class="b">VÍ DỤ</text></svg>
+    <svg class="flowmap dia" viewBox="-1 0 1154 350" role="img" aria-label="Các bước phân loại văn bản"><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><rect x="0" y="10" width="200" height="190" class=""/><text x="16" y="38" class="b">INPUT</text><text x="16" y="70" class="t">Text</text><text x="16" y="106" class="l">Câu phản hồi</text><rect x="0" y="262" width="200" height="80" class="q"/><text x="100" y="307" class="mid l">"gv dạy ko hiểu"</text><path class="a" d="M200 105H236" marker-end="url(#ah4)"/><path class="a" d="M200 302H236" marker-end="url(#ah4)"/><rect x="238" y="10" width="200" height="190" class=""/><text x="254" y="38" class="b">BƯỚC 1</text><text x="254" y="70" class="t">Preprocessing</text><text x="254" y="106" class="l">Từ viết tắt</text><text x="254" y="134" class="l">Lỗi chính tả</text><rect x="238" y="262" width="200" height="80" class="q"/><text x="338" y="295" class="mid l">"giảng viên dạy</text><text x="338" y="319" class="mid l">không hiểu"</text><path class="a" d="M438 105H474" marker-end="url(#ah4)"/><path class="a" d="M438 302H474" marker-end="url(#ah4)"/><rect x="476" y="10" width="200" height="190" class="hotr"/><text x="492" y="38" class="b">BƯỚC 2</text><text x="492" y="70" class="t">Vectorization</text><text x="492" y="106" class="l">TF-IDF</text><text x="492" y="134" class="l">Embedding model</text><rect x="476" y="262" width="200" height="80" class="q"/><text x="576" y="307" class="mid l">[x1, x2, ..., xn]</text><path class="a" d="M676 105H712" marker-end="url(#ah4)"/><path class="a" d="M676 302H712" marker-end="url(#ah4)"/><rect x="714" y="10" width="200" height="190" class="hotr"/><text x="730" y="38" class="b">BƯỚC 3</text><text x="730" y="70" class="t">Classifier</text><text x="730" y="106" class="l">Naive Bayes</text><text x="730" y="134" class="l">Logistic Regression</text><text x="730" y="162" class="l">LinearSVC</text><rect x="714" y="262" width="200" height="80" class="q"/><text x="814" y="295" class="mid l">negative</text><text x="814" y="319" class="mid l">lecturer</text><path class="a" d="M914 105H950" marker-end="url(#ah4)"/><path class="a" d="M914 302H950" marker-end="url(#ah4)"/><rect x="952" y="10" width="200" height="190" class=""/><text x="968" y="38" class="b">BƯỚC 4</text><text x="968" y="70" class="t">Evaluation</text><text x="968" y="106" class="l">Dự đoán so với</text><text x="968" y="134" class="l">nhãn thật (test set)</text><rect x="952" y="262" width="200" height="80" class="q"/><text x="1052" y="307" class="mid l">Metrics</text><text x="0" y="242" class="b">VÍ DỤ MINH HỌA</text></svg>
   </div>
 </section>
 
@@ -67,7 +67,7 @@
   <h2>Dataset: UIT-VSFC</h2>
   <div class="body">
     <div class="cards">
-      <div class="card"><h3>Khảo sát cuối học kỳ tại UIT</h3><p class="stat">16 175</p><p>câu phản hồi tiếng Việt</p></div><div class="card"><h3>Thời gian thu thập</h3><p class="stat">2014-2017</p><p>ba năm học</p></div><div class="card"><h3>Gán nhãn thủ công</h3><p class="stat">2 nhãn</p><p>sentiment và topic</p></div>
+      <div class="card"><h3>Khảo sát cuối học kỳ tại UIT</h3><p class="stat">16 175</p><p>câu phản hồi tiếng Việt</p></div><div class="card"><h3>Thời gian thu thập</h3><p class="stat">2014-2017</p><p>ba năm học</p></div><div class="card"><h3>Gán nhãn thủ công</h3><p class="stat">2 task</p><p>sentiment (3 lớp), topic (4 lớp)</p></div>
     </div>
     <div class="split"><i style="flex: 70.6">train 11 426</i><i style="flex: 12">val 1 583</i><i style="flex: 19.6">test 3 166</i></div>
     <table>
@@ -95,7 +95,7 @@
         <tr><td>Data leakage giữa các tập</td><td class="good">0</td><td>-</td></tr>
         <tr><td>Câu trùng trong train</td><td class="bad">1 câu</td><td>Bỏ bản lặp</td></tr>
         <tr><td>Độ dài bất thường</td><td class="bad">663 câu dài, 141 câu ngắn</td><td>Giữ lại</td></tr>
-        <tr><td>Token đặc biệt, viết tắt</td><td class="bad">4 loại</td><td>Làm sạch</td></tr>
+        <tr><td>Token đặc biệt, viết tắt</td><td class="bad">Tên ẩn danh, emoticon, viết tắt</td><td>Chuẩn hóa</td></tr>
       </tbody>
     </table>
   </div>
@@ -125,6 +125,7 @@
         <div class="card"><h3>Câu trùng, hai nhãn khác nhau</h3>
           <p>"thầy dạy <span class="ok">hay</span> , tuy nhiên còn nhiều chỗ <span class="no">chưa thật sự giải đáp</span> ..."</p>
           <p style="margin-top: 12px"><code>positive</code> và <code>negative</code></p></div>
+    <p class="key"><b>Xử lý</b>Bỏ bản lặp, giữ bản xuất hiện trước.</p>
       </div>
     </div>
   </div>
@@ -144,8 +145,8 @@ iqr = q3 - q1
 upper = q3 + 1.5 * iqr
 is_too_long = train_n_words &gt; upper
 is_very_short = train_n_words &lt;= 2</pre>
-        <ul class="points"><li>Dài (trên 29.5 từ): 663 câu</li><li>Ngắn (1-2 từ): 141 câu</li></ul>
-    <p class="key"><b>Xử lý</b>Giữ lại, đều là phản hồi thật.</p>
+        <ul class="points"><li>Median 10 từ, mean 12.7 từ</li><li>663 câu dài: <strong>80.4% negative</strong> (cả tập train: 46.6%)</li></ul>
+    <p class="key"><b>Xử lý</b>Giữ lại, vì câu dài chứa nhiều góp ý.</p>
       </div>
     </div>
   </div>
@@ -153,28 +154,31 @@ is_very_short = train_n_words &lt;= 2</pre>
 
 <section class="slide">
   <p class="kicker">02 | Dữ liệu</p>
-  <h2>Token đặc biệt và viết tắt</h2>
+  <h2>Các dạng token cần chuẩn hóa</h2>
   <div class="body">
     <div class="row">
-      <div class="col w60">
-        <p class="src">text.ipynb | mục 3.3</p>
+      <div class="col" style="flex: 0 0 56%">
+        <p class="src">Phát hiện | mục 3.3</p>
         <pre class="code">NAME_RE = re.compile(r"wzjwz\d+")
+PUNCT_WORD_RE = re.compile(
+    r"\b(?:doubledot|dotdotdot)\b")
 EMO_RE = re.compile(r"colon[a-z]+")
-PUNCT_WORD_RE = re.compile(r"\b(?:doubledot|dotdotdot)\b")
-
-TEENCODE_PAIRS = [
-    ("đc", "được"), ("ko", "không"), ("trc", "trước"),
-    ("gv", "giảng viên"), ("sv", "sinh viên"), ...
-]</pre>
+TEENCODE = {"ko": "không", "trc": "trước",
+            "gv": "giảng viên", ...}</pre>
+        <p class="src">Xử lý trong clean_text() | mục 5.2</p>
+        <pre class="code">text = NAME_RE.sub(" personname ", text)
+text = PUNCT_WORD_RE.sub(" ", text)
+tokens = text.split()
+tokens = [TEENCODE.get(token, token) for token in tokens]</pre>
       </div>
       <div class="col">
         <table>
-          <thead><tr><th>Loại</th><th>Ví dụ</th><th class="n">Số câu</th></tr></thead>
+          <thead><tr><th>Ví dụ</th><th>Xử lý</th><th class="n">Số câu</th></tr></thead>
           <tbody>
-            <tr><td>Tên ẩn danh</td><td><mark>wzjwz259</mark></td><td class="n">211</td></tr>
-            <tr><td>Dấu câu</td><td><mark>doubledot</mark></td><td class="n">88</td></tr>
-            <tr><td>Emoticon</td><td><mark>colonsad</mark></td><td class="n">85</td></tr>
-            <tr><td>Viết tắt, lỗi gõ</td><td><mark>trc</mark>, <mark>đươc</mark></td><td class="n">21</td></tr>
+            <tr><td>Tên ẩn danh<br><mark>wzjwz259</mark></td><td><code>personname</code></td><td class="n">211</td></tr>
+            <tr><td>Dấu câu<br><mark>doubledot</mark></td><td>Bỏ</td><td class="n">88</td></tr>
+            <tr><td>Emoticon<br><mark>colonsad</mark></td><td>Giữ lại</td><td class="n">85</td></tr>
+            <tr><td>Viết tắt, lỗi gõ<br><mark>trc</mark></td><td>trước</td><td class="n">21</td></tr>
           </tbody>
         </table>
         <p class="ref">Viết tắt: đếm trên cả ba tập. Các loại khác: train.</p>
@@ -204,7 +208,7 @@ TEENCODE_PAIRS = [
   <h2>Phân phối nhãn</h2>
   <div class="body">
     <div class="fig"><img src="figures/fig01_label_distribution.png" alt="Phân phối nhãn trên ba tập"></div>
-    <p class="key"><b>Kết luận</b>Dữ liệu mất cân bằng: chọn mô hình theo macro-F1, dùng class weight.</p>
+    <p class="key"><b>Kết luận</b>Dữ liệu mất cân bằng: chọn mô hình theo macro-F1, dùng class weight cho Logistic Regression và LinearSVC.</p>
   </div>
 </section>
 
@@ -235,7 +239,7 @@ TEENCODE_PAIRS = [
   <h2>Từ vựng theo sentiment</h2>
   <div class="body">
     <div class="fig"><img src="figures/fig04_top_ngrams.png" alt="N-gram phổ biến theo sentiment"></div>
-    <p class="key"><b>Kết luận</b>Từ vựng khác nhau giữa các lớp: TF-IDF là baseline phù hợp.</p>
+    <p class="key"><b>Kết luận</b>Từ vựng khác nhau giữa các lớp: bắt đầu với TF-IDF.</p>
   </div>
 </section>
 
@@ -245,7 +249,7 @@ TEENCODE_PAIRS = [
   <p class="kicker">03 | Tiền xử lý dữ liệu</p>
   <h2>Quy trình tiền xử lý</h2>
   <div class="body">
-    <svg class="flowmap" viewBox="-1 0 1154 470" role="img" aria-label="Quy trình tiền xử lý"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g class=""><rect x="0" y="110" width="180" height="130"/><text class="b" x="16" y="136">Đầu vào</text><text class="t" x="16" y="162">Câu phản hồi</text><text x="16" y="188">16 175 câu</text><text x="16" y="210"><tspan class="m">sentence</tspan></text></g><g class=""><rect x="224" y="110" width="200" height="130"/><text class="b" x="240" y="136">Bước 1</text><text class="t" x="240" y="162">Chuẩn hóa</text><text x="240" y="188">Unicode NFC, bỏ câu</text><text x="240" y="210">trùng: còn 16 174 câu</text></g><g class=""><rect x="468" y="110" width="200" height="130"/><text class="b" x="484" y="136">Bước 2</text><text class="t" x="484" y="162">Làm sạch</text><text x="484" y="188">bỏ dấu câu, chữ số,</text><text x="484" y="210">đổi viết tắt</text></g><g class=""><rect x="712" y="10" width="200" height="130"/><text class="b" x="728" y="36">Bước 3</text><text class="t" x="728" y="62">Tách từ</text><text x="728" y="88">nối âm tiết bằng dấu _</text><text x="728" y="110"><tspan class="m">text_seg</tspan></text></g><g class="hot"><rect x="956" y="10" width="196" height="130"/><text class="b" x="972" y="36">Bước 4a</text><text class="t" x="972" y="62">TF-IDF</text><text x="972" y="88">13 025 chiều, mỗi</text><text x="972" y="110">chiều là một n-gram</text></g><g class="hot"><rect x="956" y="210" width="196" height="130"/><text class="b" x="972" y="236">Bước 4b</text><text class="t" x="972" y="262">Embedding</text><text x="972" y="288">1 024 chiều, nghĩa</text><text x="972" y="310">của cả câu</text></g><path class="a" d="M180 175H222" marker-end="url(#ah)"/><path class="a" d="M424 175H466" marker-end="url(#ah)"/><path class="a" d="M668 150H690V75H710" marker-end="url(#ah)"/><path class="a" d="M912 75H954" marker-end="url(#ah)"/><path class="a" d="M668 200H690V275H954" marker-end="url(#ah)"/><text class="m" x="712" y="262">text_clean</text><text class="s" x="712" y="298">giữ nguyên, không tách từ</text><g class=""><rect x="0" y="360" width="180" height="100"/><text class="b" x="16" y="386">Đầu vào</text><text class="t" x="16" y="412">Nhãn</text><text x="16" y="438">chữ</text></g><g class=""><rect x="468" y="360" width="200" height="100"/><text class="b" x="484" y="386">Mã hóa nhãn</text><text class="t" x="484" y="412">LabelEncoder</text><text x="484" y="438">chữ thành số 0, 1, 2...</text></g><path class="a" d="M180 410H466" marker-end="url(#ah)"/><path class="a" d="M668 410H954" marker-end="url(#ah)"/><g class=""><rect x="956" y="360" width="196" height="100"/><text class="b" x="972" y="386">Đầu ra</text><text class="t" x="972" y="412">Nhãn dạng số</text><text x="972" y="438">cho huấn luyện</text></g></svg>
+    <svg class="flowmap" viewBox="-1 0 1154 470" role="img" aria-label="Quy trình tiền xử lý"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g class=""><rect x="0" y="110" width="180" height="130"/><text class="b" x="16" y="136">Input</text><text class="t" x="16" y="162">Câu phản hồi</text><text x="16" y="188">16 175 câu</text><text x="16" y="210"><tspan class="m">sentence</tspan></text></g><g class=""><rect x="224" y="110" width="200" height="130"/><text class="b" x="240" y="136">Bước 1</text><text class="t" x="240" y="162">Chuẩn hóa</text><text x="240" y="188">Unicode NFC, bỏ câu</text><text x="240" y="210">trùng: còn 16 174 câu</text></g><g class=""><rect x="468" y="110" width="200" height="130"/><text class="b" x="484" y="136">Bước 2</text><text class="t" x="484" y="162">Làm sạch</text><text x="484" y="188">bỏ dấu câu, chữ số,</text><text x="484" y="210">đổi viết tắt</text></g><g class=""><rect x="712" y="10" width="200" height="130"/><text class="b" x="728" y="36">Bước 3</text><text class="t" x="728" y="62">Tách từ</text><text x="728" y="88">nối âm tiết bằng dấu _</text><text x="728" y="110"><tspan class="m">text_seg</tspan></text></g><g class="hot"><rect x="956" y="10" width="196" height="130"/><text class="b" x="972" y="36">Cách 1</text><text class="t" x="972" y="62">TF-IDF</text><text x="972" y="88">13 025 chiều, mỗi</text><text x="972" y="110">chiều là một n-gram</text></g><g class="hot"><rect x="956" y="210" width="196" height="130"/><text class="b" x="972" y="236">Cách 2</text><text class="t" x="972" y="262">Embedding</text><text x="972" y="288">1 024 chiều, nghĩa</text><text x="972" y="310">của cả câu</text></g><path class="a" d="M180 175H222" marker-end="url(#ah)"/><path class="a" d="M424 175H466" marker-end="url(#ah)"/><path class="a" d="M668 150H690V75H710" marker-end="url(#ah)"/><path class="a" d="M912 75H954" marker-end="url(#ah)"/><path class="a" d="M668 200H690V275H954" marker-end="url(#ah)"/><text class="m" x="712" y="262">text_clean</text><text class="s" x="712" y="298">giữ nguyên, không tách từ</text><g class=""><rect x="0" y="360" width="180" height="100"/><text class="b" x="16" y="386">Input</text><text class="t" x="16" y="412">Nhãn</text><text x="16" y="438">chữ</text></g><g class=""><rect x="468" y="360" width="200" height="100"/><text class="b" x="484" y="386">Mã hóa nhãn</text><text class="t" x="484" y="412">LabelEncoder</text><text x="484" y="438">chữ thành số 0, 1, 2...</text></g><path class="a" d="M180 410H466" marker-end="url(#ah)"/><path class="a" d="M668 410H954" marker-end="url(#ah)"/><g class=""><rect x="956" y="360" width="196" height="100"/><text class="b" x="972" y="386">Output</text><text class="t" x="972" y="412">Nhãn dạng số</text><text x="972" y="438">cho huấn luyện</text></g></svg>
   </div>
 </section>
 
@@ -267,23 +271,36 @@ TEENCODE_PAIRS = [
   <h2>Code: làm sạch và tách từ</h2>
   <div class="body">
     <div class="row">
-      <div class="col w60">
-        <p class="src">text.ipynb | mục 5.2, 5.3</p>
-        <pre class="code">def clean_text(sentence):
-    text = unicodedata.normalize("NFC", str(sentence)).lower()
-    text = NAME_RE.sub(" personname ", text)
-    text = PUNCT_WORD_RE.sub(" ", text)
-    text = re.sub(r"[^\w\s]", " ", text)
-    text = re.sub(r"[\d_]+", " ", text)
-    tokens = text.split()
-    tokens = [TEENCODE.get(token, token) for token in tokens]
-    return " ".join(tokens)
+      <div class="col w38">
+        <p class="src">Regex và từ điển | mục 3.3</p>
+        <pre class="code">NAME_RE = re.compile(r"wzjwz\d+")
 
-df["text_clean"] = df["sentence"].map(clean_text)
-df["text_seg"] = df["text_clean"].map(ViTokenizer.tokenize)</pre>
+PUNCT_WORD_RE = re.compile(
+    r"\b(?:doubledot|dotdotdot)\b")
+
+TEENCODE = {
+    "ko": "không",
+    "đc": "được",
+    "gv": "giảng viên",
+    "sv": "sinh viên",
+    ...
+}</pre>
       </div>
       <div class="col">
-        <ul class="points"><li>Dùng chung cho train, val, test và câu mới</li><li><code>text_clean</code>: input của embedding</li><li><code>text_seg</code>: input của TF-IDF</li></ul>
+        <p class="src">Hàm làm sạch | mục 5.2</p>
+        <pre class="code">def clean_text(sentence):
+    text = unicodedata.normalize("NFC", str(sentence)).lower()
+    text = NAME_RE.sub(" personname ", text)  # wzjwz208
+    text = PUNCT_WORD_RE.sub(" ", text)       # doubledot
+    text = re.sub(r"[^\w\s]", " ", text)      # dấu câu
+    text = re.sub(r"[\d_]+", " ", text)       # chữ số
+    tokens = text.split()
+    tokens = [TEENCODE.get(token, token)      # ko -&gt; không
+              for token in tokens]
+    return " ".join(tokens)</pre>
+        <p class="src">Áp dụng và tách từ | mục 5.2, 5.3</p>
+        <pre class="code">df["text_clean"] = df["sentence"].map(clean_text)
+df["text_seg"] = df["text_clean"].map(ViTokenizer.tokenize)</pre>
       </div>
     </div>
   </div>
@@ -313,7 +330,7 @@ df["text_seg"] = df["text_clean"].map(ViTokenizer.tokenize)</pre>
           <p class="stat">1 024 <small>chiều</small></p></div>
       </div>
     </div>
-    <p class="ref">Câu ví dụ: "nhiệt tình giảng dạy , gần gũi với sinh viên ." (5 trong 9 giá trị khác 0). Embedding model: AITeamVN/Vietnamese_Embedding.</p>
+    <p class="ref">Câu ví dụ: "nhiệt tình giảng dạy , gần gũi với sinh viên ." (5 trong 9 giá trị khác 0). TF-IDF chỉ fit trên train. Embedding model: AITeamVN/Vietnamese_Embedding.</p>
   </div>
 </section>
 
@@ -325,22 +342,21 @@ df["text_seg"] = df["text_clean"].map(ViTokenizer.tokenize)</pre>
       <div class="col w60">
         <p class="src">text.ipynb | mục 5.5</p>
         <pre class="code">def make_vec():
-    return TfidfVectorizer(ngram_range=(1, 2), min_df=2,
-                           sublinear_tf=True, norm="l2",
-                           token_pattern=r"(?u)\b\w+\b")
+    return TfidfVectorizer(
+        ngram_range=(1, 2),            # unigram và bigram
+        min_df=2,                      # có trong ít nhất 2 câu
+        sublinear_tf=True,             # tf -&gt; 1 + log(tf)
+        norm="l2",                     # độ dài vector bằng 1
+        token_pattern=r"(?u)\b\w+\b")  # giữ từ một ký tự
 
 vec_demo = make_vec().fit(train_df["text_seg"])
 X_demo = vec_demo.transform(train_df["text_seg"])</pre>
       </div>
       <div class="col">
-        <table>
-          <tbody>
-            <tr><td><code>ngram_range</code></td><td>từ và cụm hai từ</td></tr>
-            <tr><td><code>min_df=2</code></td><td>bỏ n-gram hiếm</td></tr>
-            <tr><td><code>norm="l2"</code></td><td>chuẩn hóa độ dài câu</td></tr>
-          </tbody>
-        </table>
-    <p class="key"><b>Data leakage</b>Chỉ fit trên train.</p>
+        <div class="card"><h3>Ví dụ: giảng_viên dạy hay</h3>
+          <p>Unigram</p><p class="chips lg"><i>giảng_viên</i><i>dạy</i><i>hay</i></p>
+          <p style="margin-top: 14px">Bigram</p><p class="chips lg"><i>giảng_viên dạy</i><i>dạy hay</i></p></div>
+        <div class="card hot"><h3>Ma trận train</h3><p class="stat">11 425 <small>câu</small></p><p class="stat">13 025 <small>n-gram</small></p></div>
       </div>
     </div>
   </div>
@@ -352,19 +368,29 @@ X_demo = vec_demo.transform(train_df["text_seg"])</pre>
   <p class="kicker">04 | Xây dựng mô hình</p>
   <h2>Thiết kế thí nghiệm</h2>
   <div class="body">
-    <table class="qc big">
-      <thead><tr><th></th><th>So sánh</th><th>Cố định</th><th>Thay đổi</th></tr></thead>
-      <tbody>
-        <tr><td class="qn">1</td><td>Classifier</td><td>TF-IDF</td><td>Naive Bayes, Logistic Regression, LinearSVC</td></tr>
-        <tr><td class="qn">2</td><td>Cách biểu diễn câu</td><td>Classifier</td><td>TF-IDF, embedding</td></tr>
-      </tbody>
-    </table>
-    <div class="lane three">
-      <div class="step"><b>train</b><h3>Huấn luyện</h3></div>
-      <div class="step hot"><b>val</b><h3>Chọn mô hình theo macro-F1</h3></div>
-      <div class="step"><b>test</b><h3>Đánh giá cuối cùng</h3></div>
+    <div class="row">
+      <div class="col w50">
+        <table class="qc big matrix">
+          <thead><tr><th>Classifier</th><th>TF-IDF</th><th>Embedding</th></tr></thead>
+          <tbody>
+            <tr><td>Majority <small>(baseline)</small></td><td class="dot"><i></i></td><td class="dot">-</td></tr>
+            <tr><td>Naive Bayes</td><td class="dot"><i></i></td><td class="dot">-</td></tr>
+            <tr><td>Logistic Regression</td><td class="dot"><i></i></td><td class="dot"><i></i></td></tr>
+            <tr><td>LinearSVC</td><td class="dot"><i></i></td><td class="dot"><i></i></td></tr>
+          </tbody>
+        </table>
+        <p class="ref">Majority: luôn dự đoán lớp phổ biến nhất. Naive Bayes không nhận giá trị âm của embedding.</p>
+      </div>
+      <div class="col">
+        <div class="card"><h3>Thí nghiệm 1</h3><p class="xt">So sánh các classifier</p><p>Cùng dùng TF-IDF</p></div>
+        <div class="card"><h3>Thí nghiệm 2</h3><p class="xt">So sánh TF-IDF và embedding</p><p>Trên Logistic Regression và LinearSVC</p></div>
+      </div>
     </div>
-    <p class="ref">Baseline: Majority, luôn dự đoán lớp phổ biến nhất.</p>
+    <div class="lane three">
+      <div class="step"><b>train</b><h3>Huấn luyện các mô hình</h3></div>
+      <div class="step hot"><b>val</b><h3>Chọn mô hình tốt nhất</h3></div>
+      <div class="step"><b>test</b><h3>Đo kết quả cuối cùng</h3></div>
+    </div>
   </div>
 </section>
 
@@ -443,7 +469,7 @@ def train_on_embedding(classifier, task):
   <div class="body">
     <div class="fig"><img src="figures/fig05b_tfidf_vs_embedding_val.png" alt="Macro-F1 trên val của TF-IDF và embedding"></div>
     <div class="cards">
-      <div class="card hot"><h3>Sentiment, LinearSVC</h3><p class="stat">+5.1</p><p>điểm macro-F1</p></div><div class="card"><h3>Topic, LinearSVC</h3><p class="stat">+0.2</p><p>điểm macro-F1</p></div>
+      <div class="card hot"><h3>Sentiment, LinearSVC</h3><p class="stat">+5.1</p><p>điểm macro-F1 trên val so với TF-IDF</p></div><div class="card"><h3>Topic, LinearSVC</h3><p class="stat">+0.2</p><p>điểm macro-F1 trên val so với TF-IDF</p></div>
     </div>
     <p class="key"><b>Kết luận</b>Mô hình cuối cùng: embedding + LinearSVC.</p>
   </div>
@@ -453,48 +479,14 @@ def train_on_embedding(classifier, task):
 
 <section class="slide">
   <p class="kicker">05 | Đánh giá và kết luận</p>
-  <h2>Code: chọn mô hình và đánh giá</h2>
-  <div class="body">
-    <div class="row">
-      <div class="col w60">
-        <p class="src">text.ipynb | mục 6.4, 7.1</p>
-        <pre class="code">best_rows = val_all_df.groupby("task")["macro_f1"].idxmax()
-final_df = val_all_df.loc[best_rows]
-
-for row in val_all_df.itertuples():
-    key = (row.task, row.model, row.features)
-    if row.features == "TF-IDF":
-        X_test = test_df["text_seg"]
-    else:
-        X_test = emb_test
-    TEST_PRED[key] = MODELS[key].predict(X_test)
-    test_scores = score(test_df[LABEL_COL[row.task]],
-                        TEST_PRED[key])</pre>
-      </div>
-      <div class="col">
-        <ul class="points"><li>Chọn mô hình: macro-F1 trên val</li><li>Đánh giá: một lần trên test</li></ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="slide">
-  <p class="kicker">05 | Đánh giá và kết luận</p>
   <h2>Kết quả trên tập test</h2>
   <div class="body">
-    <table class="res">
+    <table class="res six">
       <thead>
-        <tr><th></th><th class="n" colspan="2">sentiment</th><th class="n" colspan="2">topic</th></tr>
-        <tr><th>Mô hình</th><th class="n">Accuracy</th><th class="n">Macro-F1</th><th class="n">Accuracy</th><th class="n">Macro-F1</th></tr>
+        <tr><th></th><th class="c" colspan="3">Sentiment</th><th class="c" colspan="3">Topic</th></tr>
+        <tr><th>Mô hình</th><th class="n">Accuracy</th><th class="n">Macro-F1</th><th class="n">Weighted-F1</th><th class="n">Accuracy</th><th class="n">Macro-F1</th><th class="n">Weighted-F1</th></tr>
       </thead>
-      <tbody>
-        <tr><td>Majority</td><td class="n">0.5022</td><td class="n">0.2229</td><td class="n">0.7233</td><td class="n">0.2099</td></tr>
-        <tr><td>Naive Bayes, TF-IDF</td><td class="n">0.8699</td><td class="n">0.5955</td><td class="n">0.8184</td><td class="n">0.5440</td></tr>
-        <tr><td>Logistic Regression, TF-IDF</td><td class="n">0.8692</td><td class="n">0.7201</td><td class="n">0.8143</td><td class="n">0.7283</td></tr>
-        <tr><td>LinearSVC, TF-IDF</td><td class="n">0.8961</td><td class="n">0.7388</td><td class="n">0.8547</td><td class="n">0.7516</td></tr>
-        <tr><td>Logistic Regression, embedding</td><td class="n">0.8793</td><td class="n">0.7643</td><td class="n">0.7896</td><td class="n">0.7119</td></tr>
-        <tr class="best"><td>LinearSVC, embedding</td><td class="n">0.9169</td><td class="n">0.8007</td><td class="n">0.8500</td><td class="n">0.7522</td></tr>
-      </tbody>
+      <tbody><tr><td>Majority</td><td class="n">0.5022</td><td class="n">0.2229</td><td class="n">0.3358</td><td class="n">0.7233</td><td class="n">0.2099</td><td class="n">0.6072</td></tr><tr><td>Naive Bayes, TF-IDF</td><td class="n">0.8699</td><td class="n">0.5955</td><td class="n">0.8466</td><td class="n">0.8184</td><td class="n">0.5440</td><td class="n">0.7809</td></tr><tr><td>LinearSVC, TF-IDF</td><td class="n">0.8961</td><td class="n">0.7388</td><td class="n">0.8917</td><td class="n">0.8547</td><td class="n">0.7516</td><td class="n">0.8562</td></tr><tr class="best"><td>LinearSVC, embedding</td><td class="n">0.9169</td><td class="n">0.8007</td><td class="n">0.9173</td><td class="n">0.8500</td><td class="n">0.7522</td><td class="n">0.8574</td></tr></tbody>
     </table>
     <p class="key"><b>Kết luận</b>Embedding + LinearSVC có macro-F1 cao nhất ở cả hai task.</p>
   </div>
@@ -511,53 +503,23 @@ for row in val_all_df.itertuples():
 
 <section class="slide">
   <p class="kicker">05 | Đánh giá và kết luận</p>
-  <h2>So sánh với bài báo gốc</h2>
-  <div class="body">
-    <table class="res">
-          <thead><tr><th>Task</th><th>Lớp</th><th class="n">F1, nhóm G1</th><th class="n">F1, bài báo</th><th class="n">Chênh</th></tr></thead>
-          <tbody>
-            <tr><td><code>sentiment</code></td><td>negative</td><td class="n">0.9413</td><td class="n">0.9052</td><td class="n">+0.036</td></tr>
-            <tr><td></td><td>neutral</td><td class="n">0.5235</td><td class="n">0.3399</td><td class="n"><strong>+0.184</strong></td></tr>
-            <tr><td></td><td>positive</td><td class="n">0.9374</td><td class="n">0.9132</td><td class="n">+0.024</td></tr>
-            <tr><td><code>topic</code></td><td>facility</td><td class="n">0.9060</td><td class="n">0.8873</td><td class="n">+0.019</td></tr>
-            <tr><td></td><td>lecturer</td><td class="n">0.9149</td><td class="n">0.9112</td><td class="n">+0.004</td></tr>
-            <tr><td></td><td>others</td><td class="n">0.4635</td><td class="n">0.3810</td><td class="n"><strong>+0.083</strong></td></tr>
-            <tr><td></td><td>program</td><td class="n">0.7245</td><td class="n">0.6719</td><td class="n">+0.053</td></tr>
-          </tbody>
-        </table>
-    <p class="key"><b>Kết luận</b>F1 cao hơn ở cả 7 lớp, tăng nhiều nhất ở <code>neutral</code>.</p>
-    <p class="ref">Bài báo: mô hình Logistic Regression, cùng tập test (Nguyen et al., KSE 2018).</p>
-  </div>
-</section>
-
-<section class="slide">
-  <p class="kicker">05 | Đánh giá và kết luận</p>
   <h2>N-gram quan trọng theo sentiment</h2>
   <div class="body">
     <div class="fig"><img src="figures/fig08_top_ngrams.png" alt="N-gram có trọng số lớn nhất của LinearSVC trên TF-IDF"></div>
-    <p class="key"><b>Nhận xét</b><em>cần</em>, <em>nên</em> thuộc <code>negative</code> vì lời đề nghị được gán nhãn <code>negative</code>.</p>
+    <p class="key"><b>Nhận xét</b><em>cần</em>, <em>nên</em> thuộc <code>negative</code> vì dataset quy ước lời đề nghị là <code>negative</code>.</p>
     <p class="ref">Mô hình LinearSVC trên TF-IDF, vì embedding không giải thích được theo từng từ.</p>
   </div>
 </section>
 
 <section class="slide">
   <p class="kicker">05 | Đánh giá và kết luận</p>
-  <h2>Phân tích lỗi: độ dài câu và topic</h2>
+  <h2>Phân tích lỗi của mô hình sentiment</h2>
   <div class="body">
     <div class="row">
-      <div class="fig w55"><img src="figures/fig09_error_by_length.png" alt="Tỉ lệ lỗi theo độ dài câu"></div>
-      <div class="fig"><img src="figures/fig11_error_by_topic.png" alt="Tỉ lệ lỗi theo topic"></div>
+      <div class="fig w45"><img src="figures/fig11_error_by_topic.png" alt="Tỉ lệ lỗi theo topic"></div>
+      <div class="fig"><img src="figures/fig10_error_by_word.png" alt="Tỉ lệ lỗi theo loại từ trong câu"></div>
     </div>
-    <p class="key"><b>Kết luận</b>Tỉ lệ lỗi chung 8.3%. Lỗi cao nhất ở topic <code>others</code> (30.2%).</p>
-  </div>
-</section>
-
-<section class="slide">
-  <p class="kicker">05 | Đánh giá và kết luận</p>
-  <h2>Phân tích lỗi: loại từ trong câu</h2>
-  <div class="body">
-    <div class="fig"><img src="figures/fig10_error_by_word.png" alt="Tỉ lệ lỗi theo loại từ trong câu"></div>
-    <p class="key"><b>Kết luận</b>Câu có từ đối lập (<em>nhưng</em>, <em>tuy</em>) có tỉ lệ lỗi 18.4%, gấp 2.4 lần các câu khác.</p>
+    <p class="key"><b>Kết luận</b>Tỉ lệ lỗi cao nhất ở topic <code>others</code> (30.2%) và câu có từ đối lập như <em>nhưng</em>, <em>tuy</em> (18.4%). Tỉ lệ lỗi chung: 8.3%.</p>
   </div>
 </section>
 
@@ -566,28 +528,26 @@ for row in val_all_df.itertuples():
   <h2>Code: dự đoán câu mới</h2>
   <div class="body">
     <div class="row">
-      <div class="col w60">
+      <div class="col" style="flex: 0 0 64%">
         <p class="src">text.ipynb | mục 8.1</p>
-        <pre class="code">def _features(texts, features):
-    clean = [clean_text(t) for t in texts]
-    if features == "Embedding":
-        return encoder.encode(clean, batch_size=64,
-                              normalize_embeddings=True,
-                              show_progress_bar=False)
-    return [ViTokenizer.tokenize(c) for c in clean]
+        <pre class="code">def predict(text):
+    clean = clean_text(text)
+    X = encoder.encode([clean], normalize_embeddings=True)
 
-def predict(text):
-    out = {"sentence": text}
-    for task, le in [("sentiment", le_sent),
-                     ("topic", le_topic)]:
-        key = FINAL[task]
-        X = _features([text], key[2])
-        pred = MODELS[key].predict(X)
-        out[task] = le.inverse_transform(pred)[0]
-    return out</pre>
+    sentiment_model = MODELS["sentiment", "LinearSVC", "Embedding"]
+    topic_model = MODELS["topic", "LinearSVC", "Embedding"]
+
+    sentiment_code = sentiment_model.predict(X)
+    topic_code = topic_model.predict(X)
+
+    return {
+        "sentence": text,
+        "sentiment": le_sent.inverse_transform(sentiment_code)[0],
+        "topic": le_topic.inverse_transform(topic_code)[0],
+    }</pre>
       </div>
       <div class="col">
-        <ul class="points"><li>Input: văn bản thô</li><li>Dùng lại <code>clean_text()</code></li><li>Output: sentiment và topic</li></ul>
+        <ul class="points"><li>Làm sạch câu bằng <code>clean_text()</code></li><li>Chuyển câu thành embedding</li><li>Mỗi task một classifier LinearSVC: sentiment và topic</li><li>Đổi mã số về tên nhãn</li></ul>
       </div>
     </div>
   </div>
@@ -606,7 +566,8 @@ def predict(text):
         <tr class="best"><td>thầy dạy dễ hiểu nhưng phòng học nóng quá</td><td>negative</td><td>lecturer</td></tr>
       </tbody>
     </table>
-    <p class="key"><b>Hạn chế</b>Câu có hai ý chỉ nhận được một cặp nhãn.</p>
+    <p class="key"><b>Hạn chế</b>Câu có hai ý chỉ nhận được một nhãn cho mỗi task.</p>
+    <p class="ref">Câu ví dụ do nhóm tự nhập, không thuộc dataset.</p>
   </div>
 </section>
 
@@ -619,7 +580,7 @@ def predict(text):
     </div>
     <div class="row">
       <div class="col"><p class="hd">Hạn chế</p><ul class="points"><li>Mỗi câu chỉ có một nhãn cho mỗi task</li><li>Lớp <code>neutral</code> và <code>others</code> còn yếu</li><li>Dữ liệu từ một trường</li></ul></div>
-      <div class="col"><p class="hd">Hướng mở rộng</p><ul class="points"><li>Fine-tune PhoBERT hoặc embedding model</li><li>Gán nhãn theo mệnh đề</li><li>Mở rộng sang dữ liệu trường khác</li></ul></div>
+      <div class="col"><p class="hd">Hướng mở rộng</p><ul class="points"><li>Fine-tune PhoBERT hoặc embedding model</li><li>Gán nhãn theo mệnh đề</li></ul></div>
     </div>
   </div>
 </section>

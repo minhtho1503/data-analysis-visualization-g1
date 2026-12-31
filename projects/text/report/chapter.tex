@@ -34,8 +34,7 @@ một lần trên tập test và phân tích lỗi. Notebook chạy được tr�
         đề, nên nhãn chủ đề kém chắc chắn hơn.
 \end{itemize}
 
-Nhóm giữ nguyên cách chia train / dev / test của tác giả và dùng làm train / val / test, để kết quả so sánh được
-với bài báo gốc (Bảng~\ref{tab:text-split}). Bộ dữ liệu đáp ứng yêu cầu của đề với dữ liệu văn bản: 16 175 câu, nhiều
+Nhóm giữ nguyên cách chia train / dev / test của tác giả và dùng làm train / val / test (Bảng~\ref{tab:text-split}). Bộ dữ liệu đáp ứng yêu cầu của đề với dữ liệu văn bản: 16 175 câu, nhiều
 hơn mức tối thiểu 2 000, và 99.9\% số câu có chữ tiếng Việt có dấu.
 
 \begin{table}[H]\centering
@@ -78,8 +77,8 @@ Từ điển viết tắt (gồm các cặp từ viết tắt và dạng đầy 
 toàn bộ dữ liệu thành từ, dùng LLM rà soát để tìm từ viết tắt và cách viết sai, rồi kiểm tra thủ công từng từ trong câu
 gốc. Các từ dễ hiểu sai bị loại, ví dụ \texttt{k} (phần còn lại của \texttt{k6}, \texttt{320k} sau khi bỏ chữ số) và
 \texttt{bt} (có thể là ``bài tập'' hoặc ``bình thường''). Từ điển cũng có thêm các cách viết tắt phổ biến như
-\texttt{gv}, \texttt{sv} để xử lý câu mới do người dùng nhập. Kết quả cho thấy dữ liệu gần như không có viết tắt, đúng
-như bài báo mô tả.
+\texttt{gv}, \texttt{sv} để xử lý câu mới do người dùng nhập. Kết quả cho thấy dữ liệu gần như không có viết tắt,
+vì tác giả đã chuẩn hóa trước khi công bố.
 
 \section{Phân tích khám phá dữ liệu}
 
@@ -96,16 +95,11 @@ macro-F1, thước đo lấy trung bình F1 của các lớp với trọng số 
 Phản hồi về cơ sở vật chất ít nhưng gần như toàn là phàn nàn, còn giảng viên chiếm 54.6\% tổng số câu tiêu
 cực.}{fig:text-topic}
 
-Tỉ lệ từng cặp chủ đề và cảm xúc trên tập train khớp với bảng thống kê của bài báo gốc (chênh dưới 1 điểm phần trăm ở mọi
-ô), trừ ô \texttt{lecturer} x \texttt{positive} (44.38\% so với 33.57\%). Ô này có vẻ là lỗi đánh máy của bài báo: hàng
-\texttt{lecturer} của bài báo chỉ cộng lại được 60.76\% thay vì 71.76\%.
-
 \reportfig[Độ dài câu theo nhãn cảm xúc.]{fig03_sentence_length.png}{Trung vị độ dài là 12 từ với câu \texttt{negative}, 9 với \texttt{positive} và 6
 với \texttt{neutral}. Câu tiêu cực dài hơn vì thường kèm lý do và đề xuất, nhưng các phân phối chồng lấn nhiều nên độ
 dài không được dùng làm đặc trưng.}{fig:text-length}
 
-Chia theo khoảng 5 từ như bài báo, 74.6\% số câu train không quá 15 từ, thấp hơn mức ``hơn 83\%'' của bài báo, có thể vì
-bài báo đếm từ sau khi tách từ còn nhóm đếm âm tiết. Khoảng 43\% câu \texttt{others} chỉ có 1-5 từ.
+Chia theo khoảng 5 từ, 74.6\% số câu train không quá 15 từ. Khoảng 43\% câu \texttt{others} chỉ có 1-5 từ.
 
 \reportfig[Từ và cụm từ phổ biến theo nhãn cảm xúc.]{fig04_top_ngrams.png}{Câu tích cực chủ yếu chứa từ khen (\textit{nhiệt tình}, \textit{dễ}), câu tiêu cực chứa
 từ góp ý, phàn nàn (\textit{nên}, \textit{cần}, \textit{hơn}), câu trung tính chứa cụm kiểu ``không có ý kiến''. Từ vựng
@@ -134,7 +128,7 @@ học từ dữ liệu (từ vựng TF-IDF, bộ mã hóa nhãn) chỉ được 
 
 Mô hình được huấn luyện trên train và chọn theo macro-F1 trên validation; tập test chỉ dùng một lần. Ba bộ phân lớp của
 scikit-learn được so sánh với tham số mặc định: Naive Bayes (\texttt{MultinomialNB}), Logistic Regression và LinearSVC.
-Bài báo gốc cũng dùng Logistic Regression làm baseline. Vì lớp
+Vì lớp
 \texttt{neutral} rất nhỏ, Logistic Regression và LinearSVC luôn dùng \texttt{class\_weight="balanced"} để lỗi ở lớp
 nhỏ bị phạt nặng hơn. Ngoài ra, mốc Majority (\texttt{DummyClassifier}) luôn đoán lớp phổ biến nhất của train
 (\texttt{positive} và \texttt{lecturer}): mốc này không học gì, đạt accuracy validation 0.509 và 0.727 nhưng macro-F1
@@ -213,8 +207,6 @@ Thứ tự các mô hình còn lại giống validation, trừ một chỗ ở \
 sau LinearSVC trên TF-IDF ở validation (0.7728 so với 0.7729) nhưng đứng trước trên test (0.7643 so với 0.7388).
 Cùng LinearSVC, embedding tăng macro-F1 test 6.2 điểm với \texttt{sentiment} (0.7388 lên 0.8007), còn với
 \texttt{topic} gần như bằng TF-IDF (0.7522 so với 0.7516) và accuracy còn thấp hơn một chút (0.8500 so với 0.8547).
-Weighted-F1 của mô hình cuối cùng (0.917 và 0.857) cao hơn mô hình Logistic Regression của bài báo gốc (khoảng 0.88 và
-0.84).
 
 \reportfig[Ma trận nhầm lẫn của mô hình cuối cùng.]{fig06_confusion_matrices.png}{Ma trận nhầm lẫn của mô hình cuối cùng (chuẩn hóa theo hàng, nên đường chéo là
 recall). Recall đạt 95.0\% với \texttt{negative} và 92.8\% với \texttt{positive} nhưng chỉ 53.3\% với
@@ -222,25 +214,24 @@ recall). Recall đạt 95.0\% với \texttt{negative} và 92.8\% với \texttt{p
 \texttt{others} chỉ đạt 56.0\%.}{fig:text-cm}
 
 \begin{table}[H]\centering
-\caption[F1 từng lớp so với mô hình của bài báo gốc.]{F1 từng lớp so với mô hình Logistic Regression của bài báo gốc trên cùng tập test.}\label{tab:text-perclass}
-\begin{tabular}{llrrr}
+\caption[Kết quả từng lớp trên tập test.]{Precision, recall và F1 từng lớp của mô hình cuối cùng trên tập test.}\label{tab:text-perclass}
+\begin{tabular}{llrrrr}
 \toprule
-Nhãn & Lớp & Nhóm & Bài báo & Chênh lệch \\
+Nhãn & Lớp & Precision & Recall & F1 & Số câu \\
 \midrule
-\texttt{sentiment} & \texttt{negative} & 0.9413 & 0.9052 & +0.036 \\
- & \texttt{neutral} & 0.5235 & 0.3399 & +0.184 \\
- & \texttt{positive} & 0.9374 & 0.9132 & +0.024 \\
+\texttt{sentiment} & \texttt{negative} & 0.933 & 0.950 & 0.941 & 1 409 \\
+ & \texttt{neutral} & 0.514 & 0.533 & 0.524 & 167 \\
+ & \texttt{positive} & 0.947 & 0.928 & 0.937 & 1 590 \\
 \midrule
-\texttt{topic} & \texttt{facility} & 0.9060 & 0.8873 & +0.019 \\
- & \texttt{lecturer} & 0.9149 & 0.9112 & +0.004 \\
- & \texttt{others} & 0.4635 & 0.3810 & +0.083 \\
- & \texttt{program} & 0.7245 & 0.6719 & +0.053 \\
+\texttt{topic} & \texttt{facility} & 0.882 & 0.931 & 0.906 & 145 \\
+ & \texttt{lecturer} & 0.950 & 0.882 & 0.915 & 2 290 \\
+ & \texttt{others} & 0.396 & 0.560 & 0.464 & 159 \\
+ & \texttt{program} & 0.675 & 0.781 & 0.724 & 572 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Mô hình cuối cùng có F1 cao hơn bài báo ở cả 7 lớp, tăng nhiều nhất ở các lớp nhỏ và khó (\texttt{neutral},
-\texttt{others}, \texttt{program}). Tuy vậy \texttt{neutral} (0.52) và \texttt{others} (0.46) vẫn là hai lớp yếu nhất.
+Bốn trong bảy lớp đạt F1 trên 0.9; \texttt{neutral} (0.52) và \texttt{others} (0.46) là hai lớp yếu nhất.
 
 \subsection{Mô hình dựa vào những từ nào?}
 
@@ -285,7 +276,7 @@ Nguồn lỗi chính là câu vừa khen vừa chê, một giới hạn của vi
 \section{Dự đoán phản hồi mới}
 
 Hàm \texttt{predict()} chạy toàn bộ quy trình trên văn bản thô: làm sạch bằng cùng hàm \texttt{clean\_text()}, mã hóa câu
-bằng mô hình embedding, rồi dự đoán bằng hai mô hình cuối cùng. Câu có viết tắt như \textit{``gv dạy ko hiểu gì cả, nói
+bằng mô hình embedding, rồi dự đoán bằng hai bộ phân lớp LinearSVC, một cho cảm xúc và một cho chủ đề. Câu có viết tắt như \textit{``gv dạy ko hiểu gì cả, nói
 quá nhanh''} được xếp \texttt{negative}, \texttt{lecturer}; câu đề nghị \textit{``nên cho thêm bài tập thực hành cuối mỗi
 chương''} được xếp \texttt{negative}, \texttt{program}, đúng quy tắc gán nhãn. Câu \textit{``thầy dạy dễ hiểu nhưng phòng
 học nóng quá''} chỉ nhận một cặp nhãn (\texttt{negative}, \texttt{lecturer}); khi tách câu tại từ \textit{nhưng}, hai
@@ -294,8 +285,7 @@ mệnh đề được xếp đúng là (\texttt{positive}, \texttt{lecturer}) v�
 \section{Kết luận}
 
 Mô hình cuối cùng, embedding tiếng Việt kết hợp LinearSVC, đạt macro-F1 0.8007 với cảm xúc và 0.7522 với chủ đề trên tập
-test, cao hơn mốc Majority (0.2229 và 0.2099), baseline Naive Bayes (0.5955 và 0.5440) và cao hơn mô hình Logistic
-Regression của bài báo gốc ở mọi lớp.
+test, cao hơn mốc Majority (0.2229 và 0.2099) và baseline Naive Bayes (0.5955 và 0.5440).
 Embedding tiếng Việt giúp ích rõ với nhãn cảm xúc (+6.2 điểm so với TF-IDF) nhưng gần như không thay đổi kết quả với nhãn
 chủ đề.
 

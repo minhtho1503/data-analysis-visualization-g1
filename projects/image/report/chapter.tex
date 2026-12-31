@@ -24,12 +24,11 @@ cho phân loại ảnh; kiểm tra chất lượng và phân tích khám phá; t
         mại và phải ghi nguồn. Nhóm không đưa ảnh lên repo.
   \item \textbf{Nội dung:} ảnh chụp 30 món ăn Việt Nam thu thập từ Internet. Mỗi ảnh có một nhãn là tên món, lưu bằng tên
         thư mục chứa ảnh (tên món viết không dấu).
-  \item \textbf{Kết quả gốc:} mô hình tốt nhất của bài báo đạt accuracy 77.54\% và top-5 accuracy 96.07\% trên tập test.
 \end{itemize}
 
 Bộ dữ liệu có 25 136 ảnh của 30 món, nhiều hơn mức tối thiểu 5 000 ảnh và 3 lớp mà đề yêu cầu cho dữ liệu ảnh, và là
 ảnh chụp thực tế chứ không phải bộ dữ liệu mẫu như MNIST hay CIFAR-10. Tác giả đã chia sẵn thành train (69.9\%), val
-(10.0\%) và test (20.1\%); nhóm giữ nguyên cách chia này để kết quả so sánh được với bài báo gốc
+(10.0\%) và test (20.1\%); nhóm giữ nguyên cách chia này
 (Bảng~\ref{tab:img-split}). Kích thước ảnh rất khác nhau: cạnh ngắn từ 83 đến 4 912 px, trung vị 700 px, và chỉ 9 ảnh
 có cạnh ngắn dưới mức 128 px mà đề khuyến nghị.
 
@@ -243,13 +242,11 @@ Mô hình & Đặc trưng & Accuracy & Macro-F1 & Top-3 & Top-5 \\
 Baseline thủ công & histogram màu + SIFT & 0.2516 & 0.2411 & 0.4534 & 0.5776 \\
 ResNet50 trích đặc trưng & ResNet50 giữ nguyên & 0.6966 & 0.6958 & 0.8768 & 0.9306 \\
 \textbf{ResNet50 fine-tune nhẹ} & \textbf{layer4 học lại} & \textbf{0.8290} & \textbf{0.8319} & \textbf{0.9462} & \textbf{0.9712} \\
-\midrule
-Bài báo gốc & & 0.7754 & & & 0.9607 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Mô hình cuối cùng đạt accuracy 0.8290 và top-5 0.9712, cao hơn bài báo gốc (0.7754 và 0.9607). Thứ tự ba mô hình trên
+Mô hình cuối cùng đạt accuracy 0.8290 và top-5 0.9712. Thứ tự ba mô hình trên
 test giống trên validation, và macro-F1 trên test gần như bằng trên validation (0.8319 so với 0.8360).
 
 \reportfig[Ba mô hình trên cùng tập test.]{fig08_model_comparison.png}{Ba mô hình trên cùng tập test, cùng một kiểu đầu phân loại. Macro-F1 tăng từ 0.241
@@ -327,7 +324,7 @@ thấp (dưới 0.5), ứng dụng nên hiện cả 3 gợi ý thay vì một c�
 \section{Kết luận}
 
 Mô hình cuối cùng, ResNet50 với khối cuối được fine-tune nhẹ, đạt accuracy 0.8290, macro-F1 0.8319 và top-3 0.9462
-trên tập test, cao hơn bài báo gốc (accuracy 0.7754). Với cùng một kiểu đầu phân loại, đặc trưng học sẵn từ ImageNet là
+trên tập test. Với cùng một kiểu đầu phân loại, đặc trưng học sẵn từ ImageNet là
 bước tiến lớn nhất so với đặc trưng thủ công (macro-F1 từ 0.2411 lên 0.6958), và fine-tune nhẹ khối cuối cải thiện thêm
 13.6 điểm. Lỗi tập trung ở các món nước giống nhau và ở các ảnh bị gán nhãn sai trong dữ liệu.
 

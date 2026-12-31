@@ -22,10 +22,10 @@ window.G1.projects.push({
   workflow: [
     { title: "Load and describe the data", detail: "Download the three splits from Hugging Face, describe the columns and the authors' labelling rules." },
     { title: "Data quality checks", detail: "Missing values, Unicode form, duplicates, unusual lengths, special tokens and abbreviations (our own abbreviation dictionary)." },
-    { title: "Exploratory analysis", detail: "Label balance, negative feedback per topic, sentence length and class-specific words, compared with the original paper." },
+    { title: "Exploratory analysis", detail: "Label balance, negative feedback per topic, sentence length and class-specific words." },
     { title: "Preprocessing", detail: "Text cleaning, abbreviation expansion, Vietnamese word segmentation with pyvi, label encoding and TF-IDF (unigrams and bigrams, sublinear TF, L2 norm)." },
     { title: "Modelling", detail: "Compare Naive Bayes, Logistic Regression and LinearSVC on TF-IDF, then retrain Logistic Regression and LinearSVC on Vietnamese embeddings and keep the best validation macro-F1." },
-    { title: "Evaluation and error analysis", detail: "Test-set results, confusion matrices, per-class comparison with the paper, class-specific words and error analysis." },
+    { title: "Evaluation and error analysis", detail: "Test-set results, confusion matrices, per-class scores, class-specific words and error analysis." },
   ],
   owners: ["Nguyễn Thị Thu An"],
   status: "done",

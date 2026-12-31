@@ -22,10 +22,10 @@
     s.appendChild(f);
   });
 
-  const TOKEN = /(r?"[^"\n]*")|\b(def|return|for|in|if|else|import|from|True|False|None)\b|\b(\w+)(?=\()|\b(\d[\d.]*)\b/g;
+  const TOKEN = /(r?"[^"\n]*")|(#[^\n]*)|\b(def|return|for|in|if|else|import|from|True|False|None)\b|\b(\w+)(?=\()|\b(\d[\d.]*)\b/g;
   document.querySelectorAll("pre.code").forEach((pre) => {
-    pre.innerHTML = pre.innerHTML.replace(TOKEN, (text, str, keyword, call) =>
-      `<span class="${str ? "s" : keyword ? "k" : call ? "f" : "n"}">${text}</span>`);
+    pre.innerHTML = pre.innerHTML.replace(TOKEN, (text, str, comment, keyword, call) =>
+      `<span class="${str ? "s" : comment ? "c" : keyword ? "k" : call ? "f" : "n"}">${text}</span>`);
   });
 
   const bar = document.createElement("div");
